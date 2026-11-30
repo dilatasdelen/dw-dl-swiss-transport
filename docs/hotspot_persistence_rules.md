@@ -3,8 +3,8 @@
 Implemented rule version: `hotspot-persistence-v2-weekly-pilot`.
 Status: rules documented, synthetic scenarios passed and five-week Ist-Daten
 outcome pilot validated. The user confirmed the final Glue run Succeeded.
-Production integration, full-period refresh and GTFS-RT outcome validation
-remain separate downstream work. The dependency-free scenario evaluator uses
+The completed full-period snapshot and its scope are recorded in the final
+completion section below; PostgreSQL loading and Tableau remain downstream work. The dependency-free scenario evaluator uses
 the corresponding draft identifier `hotspot-persistence-v2-weekly-draft`.
 
 ## Group and observation period
@@ -217,8 +217,8 @@ coverage, explicit sparse flags, and isolated/recurring/sparse example checks.
 Use the final successful pilot paths above as validation evidence. No production
 summary table or approved event manifest was replaced by this pilot.
 
-Before final loading, integrate the agreed rules into the main summary job and
-refresh using the final approved event manifest. Retain short-version GTFS
+The agreed rules were integrated and refreshed for the pinned snapshot, as
+recorded below. Before database loading, use the final report mappings. Retain short-version GTFS
 groups as insufficient coverage; do not merge route versions without a validated
 crosswalk. Report the limited normal/adverse comparison support explicitly.
 
@@ -241,10 +241,32 @@ Weekly refresh is enabled for Sunday 03:00 UTC, with a two-day lag; it defers
 ineligible dates and updates approval only after a successful audit. Deactivate
 the schedule at the agreed final collection cutoff.
 
-`glue_gold_analysis_integrated.py` has been prepared and syntax/import checked,
-but has not yet passed an integration run. It preserves the original four
+`glue_gold_analysis_integrated.py` passed the 35-date integration test. Its
+full-period persistence stage required the bounded continuation described below. It preserves the original four
 summary layouts and adds `temperature_comparisons` and `network_persistence`,
 plus weekly supporting evidence. Its isolated output root is
 `gold/analysis_integration/run_id=RUN_ID/`; production summaries are unchanged.
 New PostgreSQL definitions and loader mappings are still needed for the two
 additional summaries. Keep detailed events and weekly evidence in S3.
+
+## Full-period completion — 29 November 2026
+
+The resumed bounded calculation completed successfully: 56/56 weeks and 32/32
+final summary buckets. This supersedes the earlier integration-pending status
+for the pinned snapshot through 25 November 2026.
+
+Final report:
+`s3://datavault-v2/quality/gold_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/attempts/f7491ee1db0043599109434240e49b58/report.json`.
+
+The five completed summaries were reused with fingerprint/inventory checks;
+no source events were recollected for the continuation. Final outputs include
+443 temperature-comparison rows and 17,174,568 persistence-summary rows, with
+136,496,468 weekly evidence rows retained in S3. Reported summary duplicate-key
+and invalid-metric checks are zero. Full-period counts are not the pilot counts
+recorded above. See `gold_layer_handoff.md` and `gold_summary_handoff.json` for
+all exact approved paths, interpretation limits and database-load boundaries.
+
+The original production `gold/analysis/` prefix was not overwritten; consumers
+must read the final report's exact paths. Database loading and Tableau remain
+separate work. The persistence summary is large: review serving scope and
+storage before loading to the 20 GB PostgreSQL instance.
