@@ -1,34 +1,18 @@
-% !TEX root = ../main.tex
-\cleardoublepage%
-\chapter{\label{chap:dw}Data Warehouse}%
+\chapter{Data Warehouse}\label{chap:dw}
+\section{Business Goals and Objectives}
+The relational serving design supports the planner, operator, and commuter questions introduced in Chapter~\ref{chap:intro}. Its measures are event counts, usable observations, median and upper-tail delay, severe-delay rates, weather contrasts, and recurrence classifications. Source, timing status, event type, date coverage, and sufficiency flags are essential analytical dimensions rather than optional display metadata.
 
-\section{\label{sec:dw_b}Business goals and objectives}
+\section{Data Warehouse Modeling}
+The implemented schema contains six question-specific summary tables. Weather impact uses weather grouping and category; station differences use station, canton, and elevation; elevation patterns use elevation and weather category; descriptive hotspots use dimension and dimension value; temperature comparisons use elevation, comparison scope, concurrent conditions, and temperature band; persistence uses versioned stop/route/time/weather groups. All retain source and delay semantics.
 
-\begin{itemize}
-\item Identify key stakeholders and decision-makers.
-\item Understand required KPIs, metrics, and reports.
-\item Determine data granularity (daily, monthly, transactional).
-iz
-\end{itemize}
+The proposal described an event-fact dimensional warehouse. The implemented serving decision retains detailed events in S3 and prepares PostgreSQL for Gold summaries and small lookups. It therefore provides denormalised analytical relations at multiple explicit grains. The summaries do not constitute a populated star schema or a validated cross-source route mapping. The grouping constraints described in Chapter~\ref{chap:transformation} define how comparisons can be made without combining incompatible populations.
 
-\section{\label{sec:dw_modeling}Data Warehouse Modeling}
+\section{Architecture}
+The RDS serving database is reached through a Glue JDBC connection configured with the restricted loader account and SSL. The verified network configuration includes an S3 gateway endpoint, a dedicated Glue security group, and a self-referencing worker-communication rule. The Glue console connection test succeeded using the project execution role. This establishes connectivity, separately from data publication.
 
-Present the model used and implementation of your data warehouse. 
+Role separation was implemented and tested. The loader role has intended summary read/write privileges; the Tableau role has read-only summary privileges. Both login accounts connected successfully over SSL. Neither role has permanent table-creation permission in the Gold schema or access to the event-detail table. Inserts into the newly added relations succeeded inside rolled-back test transactions. Permission-test transactions were rolled back.
 
+\section{Data Preparation}
+The prepared repeatable loader targets all 118,572 approved rows from the five smaller summaries. It resolves exact immutable S3 attempt paths, validates column names and types, checks count bounds and NULL-safe key uniqueness, and stages rows in temporary tables carrying target constraints. It compares staged keys and values before transactional replacement, then compares published data before commit. Advisory and table locks serialize publication; failures trigger rollback. Audit records capture manifest identity, paths, counts, mode, timestamps, and validation results.
 
-
-\section{\label{sec:dw_architecture}Architecture}
-
-Describe the system setup and all elements needed to answer your business questions (data lake).
-
-\section{\label{sec:dw_preparation}Data Preparation}
-
-Explain why the data sources support your use case (data warehouse). Describe the data sources. Describe the ETL/ELP process required.  
-
-
-\begin{itemize}
-\item Design an extraction strategy from source systems.
-\item Define transformation rules (cleansing, standardization, enrichment).
-\item Implement loading strategy (incremental vs full load).
-\end{itemize}
- 
+Four local tests passed for manifest scope and conversion edge cases. The loader's staging, publication, and audit mechanisms describe implemented code; local tests do not establish successful Glue integration or a completed relational load. The 17,174,568-row persistence summary has a separate storage boundary and is outside the first small-summary loader's scope. No Gold rows were removed during database preparation.

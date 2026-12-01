@@ -1,30 +1,19 @@
-% !TEX root = ../main.tex
-\cleardoublepage%
-\chapter{\label{chap:di}Data Ingestion}%
+\chapter{Data Ingestion}
+\section{Data Source Documentation}
+The GTFS-Realtime collector authenticates with a bearer token and retrieves a protobuf feed snapshot. The collector uses a 45-second HTTP timeout and records request metadata separately. The documented pilot collected once per minute. Responses are complete feed snapshots rather than paginated records.
 
-\section{\label{sec:di_ds}Data Source Documentation}
+GTFS Static ZIP files provide versioned references, and swissBOUNDARIES3D is retained as a boundary release. Ist-Daten ingestion preserves the original daily CSV and an ingestion manifest. The historical backfill collected 364 available service dates from 9 November 2025 through 8 November 2026. The documented daily ingestion schedule is 16:00 UTC. The known unavailable historical date remains visible in the coverage record.
 
-\begin{itemize}
-\item Clear identification of each source (dynamic vs static).
-\item API details: authentication, rate limits, pagination handling, endpoints.
-\item Justification of why the source supports the use case.
+Open-Meteo collection uses coordinate-based REST requests without an API key in the project setup. Forecast snapshots are collected hourly at minute 10 UTC for 19 locations. The historical ERA5 backfill completed 513 windows over 19 grid cells, covering 8 November 2025 through 8 November 2026 UTC. The extra initial UTC day supports local Swiss midnight at the start of the study. Terrain elevation collection covered 13,207 unique valid coordinate pairs for feed version \texttt{20261104}, with cached responses reused.
 
-\end{itemize}
+\section{Pipeline Design}
+New Bronze protobuf objects trigger Lambda decoding into compressed JSON Lines and a decode-quality record. The first Glue stage filters records to the four cantons, matches versioned Static references, preserves prediction history, and handles added trips. The second stage selects the latest valid published prediction within a processing window and retains revision information. An hourly launcher orchestrates these batch stages. Gold subsequently resolves duplicate event candidates across processing runs.
 
-\section{\label{sec:di_etl}Pipeline Design}
-\begin{itemize}
-    \item Architecture of the ingestion process (batch, hybrid).
-\item Tools/technologies used (e.g., Glue, Lambda, etc).
-\item Diagrams representing the ingestion workflow.
+In the processing pilot, of 9,659,781 decoded input records, 3,668,581 remained after canton filtering, or 37.98\%. Static matching covered 3,637,156 filtered records, or 99.14\%; 31,425 additional-trip records were retained without a Static match. The following selection stage produced 93,556 event candidates; 42,667 had prediction changes. These figures describe the pilot, not the full-period Gold population.
 
-\end{itemize}
+\section{Data Capture and Handling}
+Raw responses remain available for reprocessing. Separate collection audit and decode-quality records allow acquisition and parsing outcomes to be reconciled using Athena. Some pilot hours contained fewer than 60 snapshots; their cause was not established.
 
-\section{\label{sec:di_etl}Data Capture \& Handling}
-\begin{itemize}
+Schema handling relies on explicit parsing, versioned references, and retained source metadata. Historical schemas are merged in the integrated analytical reader, while the prepared database loader checks expected column names and types. These controls accommodate known schema differences.
 
-\item Handling of schema evolution (e.g., column changes).
-\item Strategies for retries, error handling, and logging.
-\item Management of duplicates or late-arriving data.
-
-
-\end{itemize}
+Retries and late data are controlled at the processing-attempt level. Successful Gold outputs are selected through an audit rather than by assuming every run folder is valid. Completion checks can skip already processed dates under the same rule and required-source coverage, but do not independently detect subsequent changes to Silver inputs. The reported repair of 60 missing Silver hourly windows illustrates the need to distinguish source collection from processing completeness.

@@ -1,39 +1,37 @@
-% !TEX root = ../main.tex
-\cleardoublepage%
-\chapter{\label{chap:dl}Data Lake}%
+\chapter{Data Lake}\label{chap:dl}
+\section{Data Sources}
+The implementation integrates three provider groups. The Swiss Open Data Platform Mobility supplies dynamic GTFS-Realtime and daily Ist-Daten records, together with GTFS Static reference files. Open-Meteo supplies dynamic weather data and a terrain elevation lookup. Swisstopo supplies the static swissBOUNDARIES3D administrative boundary reference. Multiple transport products count as one provider group; weather and elevation endpoints similarly belong to one Open-Meteo group.
 
+GTFS Static supplies stop, trip, route, and timetable context for interpreting real-time updates \parencite{swissstatic,swissgtfsrt}. The GTFS-Realtime specification defines trip updates and stop-time information, making source semantics essential when interpreting a published delay \parencite{gtfsrt}. Ist-Daten extends temporal coverage beyond the live collection period, but its timing-status fields remain part of the analytical grouping. The two transport sources share a common output schema without becoming interchangeable measurements. The published Ist-Daten documentation likewise distinguishes actual values from the last received forecast \parencite{swissist}.
 
+Open-Meteo forecast snapshots provide hourly temperature, precipitation, snowfall, wind, and related fields for the live period. ERA5 reanalysis provides historical weather context. Reanalysis and forecast products have different information histories, so product and model lineage remain explicit \parencite{openmeteo,openmeteohistory}. Weather is joined through 19 mapped locations or grid cells. It is contextual grid weather, not an independent meteorological measurement at every station. Elevation is attached through a station reference. Swisstopo's cantonal polygons provide the geographical basis for selecting the four study cantons \parencite{swissboundaries}.
 
+\subsection{Limitations and Assumptions}
+Historical weather coverage ends on 8 November 2026 UTC, whereas forecast collection starts partway through 9 November. Missing weather in later historical transport records is therefore retained explicitly. A matched weather row can also have a missing individual measurement. Neither condition is imputed as dry or normal weather. Spatial assignment cannot capture every local exposure, and altitude does not measure infrastructure vulnerability.
 
+Reference identity is versioned. A route identifier in one Static feed is not assumed to identify the same route in another version. Historical references reflect the versions assigned during preparation and do not establish a complete reconstruction of all historical timetable changes. Ist-Daten native line continuity is an analytical assumption rather than a validated cross-source route mapping.
 
-\section{\label{sec:dl_data}Data Sources}
+\section{Architecture}
+The lake uses Amazon S3 with Bronze, Silver, and Gold zones. Bronze preserves source responses, including protobuf snapshots, Static archives, original historical files, and weather responses. Silver contains decoded and standardised data, versioned geographical and timetable references, prediction history, event candidates, and hourly weather. Gold contains approved stop events and research summaries. Quality reports and manifests are stored alongside the processing outputs in dedicated prefixes.
 
-Explain why the data sources support your use case (data lake). Describe the data sources. Analyze the data sources for potential limitations. 
+EventBridge initiates scheduled collection and processing. Lambda performs collection, decoding, and lightweight orchestration. AWS Glue performs distributed transformations and aggregation. Athena supports inspection and monitoring over S3. PostgreSQL on Amazon RDS provides the relational serving boundary described in Chapter~\ref{chap:dw}. These components form a hybrid pipeline: object-triggered decoding follows collection, while analytical processing operates in batches.
 
+\begin{figure}[htbp]
+\centering
+\fbox{\begin{minipage}{0.90\textwidth}\centering
+Transport, weather, elevation, and boundaries\\[3pt]
+$\downarrow$ Scheduled collection and source preservation\\[3pt]
+S3 Bronze $\rightarrow$ Lambda decoding and Glue preparation $\rightarrow$ S3 Silver\\[3pt]
+$\downarrow$ Event integration, audit, and approved manifest\\[3pt]
+S3 Gold events $\rightarrow$ Research summaries and weekly evidence\\[3pt]
+$\downarrow$ Prepared JDBC serving interface\\[3pt]
+RDS PostgreSQL summary schema
+\end{minipage}}
+\caption{Implemented lake processing and the prepared relational serving interface. The JDBC connection has been tested; the diagram does not represent completed summary publication.}
+\label{fig:architecture}
+\end{figure}
 
+\subsection{Metadata, Versioning, and Lineage}
+The implementation records feed versions, source paths, weather products and models, processing run identifiers, rule versions, and per-date quality results. The approved event manifest selects one accepted output per service date. Final summary mappings identify exact successful attempt paths. This is necessary because a broad scan across retry folders would count alternative attempts more than once.
 
-
-\begin{itemize}
-\item Explain why the data sources support your use case (data lake)
-\item Describe the data sources. Analyze the data sources for potential limitations. 
-\item Data catalog (Glue/Data Catalog) with tags, owners, and descriptions. 
-\item Schema/versioning strategy; schema evolution policy. 
-\item Lineage tracking (within orchestrator/catalog if possible).
-
-\end{itemize}
-
-\section{\label{sec:dl_architecture}Architecture}
-
-Describe the system setup and all elements needed to answer your business questions (data lake).
-
-
-\begin{itemize}
-\item Cloud infrastructure 
-\item Storage layers \& zones
-\item File formats 
-\item Catalog service 
-\item Core compute engines
-\item Streaming vs batch ingestion patterns 
-\item Interop with data warehouse/data lake
-
-\end{itemize}
+Metadata management is a central data lake design concern \parencite{sawadogo2021}. Here, manifests and processing reports provide the concrete lineage mechanism: they link accepted inputs to validated outputs. The pinned snapshot uses summary rule version \texttt{research-summaries-v3-integrated}. Persistence retains the documented rule identifier \texttt{hotspot-persistence-v2-weekly-pilot}, including after full-period execution. Version labels describe lineage and must be interpreted alongside the recorded execution scope.

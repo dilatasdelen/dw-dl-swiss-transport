@@ -1,27 +1,29 @@
-% !TEX root = ../main.tex
-\cleardoublepage%
-\chapter{\label{chap:intro}Project Idea and Use Case}%
- 
+\chapter{Project Idea and Use Case}\label{chap:intro}
+\section{Topic Introduction}
+This project examines weather-related public transport delay patterns in four Swiss cantons: Zürich (ZH), Zug (ZG), Luzern (LU), and Schwyz (SZ). It integrates transport records, hourly meteorological data, terrain elevation, and administrative boundaries in an AWS-based data lake. The analytical unit is a source-specific arrival or departure at a stop. The regional scope is defined by stop location within the four cantons, rather than by an operator's headquarters or the full geographical extent of a route.
 
-\section{\label{sec:intro_topic}Topic Introduction}%
+Weather and transport reliability have been studied in other regional contexts. Brazil et al.\ examine weather and temporal influences on metropolitan rail delays in Dublin, including interactions between weather variables \parencite{brazil2017}. Their work motivates examining weather alongside temporal context rather than attributing every delay observed during adverse weather to that weather. Aemmer et al.\ demonstrate the use of GTFS-Realtime data for network performance screening \parencite{aemmer2022}. The present project adopts a descriptive, observational approach and does not estimate causal effects or train a delay-prediction model.
 
-Here you introduce the topic, give an overview of what you’re going to discuss, and why the topic is important. 
+\section{Motivation}
+The four-canton study brings together urban transport settings and locations at different elevations. This provides a regional setting for comparing weather-associated delay patterns without treating Switzerland as a homogeneous network. The practical motivation is to make separately published transport and environmental data jointly analysable. The technical motivation is to preserve enough provenance to distinguish repeated predictions, historical records, missing context, and genuine differences in analytical coverage.
+
+A two-poll test, conducted 37 seconds apart, demonstrated transport-feed variability: 16,736 delay values changed among 204,228 matched trip-stop records; feed entity counts increased from 17,101 to 17,141. This establishes variability between requests, not measured outcomes or guaranteed changes on every poll.
+
+\section{Problem Definition and Goals}
+The central problem is to compare delay distributions across weather conditions, locations, elevation bands, and recurring time groups while preserving the meaning and limitations of each source. GTFS-Realtime contains published predictions. Historical Ist-Daten contains timing statuses that distinguish measured, estimated, forecast, and unknown values. Combining these without explicit separation would create an ambiguous reliability measure.
+
+The project therefore constructs an analysis-ready event history and question-specific summaries. The approved analytical snapshot selects 381 service dates from 9 November 2025 through 25 November 2026, including 364 historical dates. Historical Ist-Daten for 19 October 2026 is a known upstream omission. The approved dataset contains 449,817,630 arrival and departure events across the selected inputs. This count is an event count, not a count of independent journeys, passengers, or weather episodes.
+
+\subsection{Business and Research Questions}\label{sec:researchquestions}
+\begin{enumerate}[leftmargin=*]
+\item \textbf{RQ1:} How do delay estimates differ between normal and adverse weather? Comparisons use observation counts, median and 90th-percentile delay, and severe-delay rates, separately by source, timing status, and arrival or departure.
+\item \textbf{RQ2:} Which stops show the largest weather-related differences in delays? Station-level adverse-minus-normal differences are screened for minimum observation support.
+\item \textbf{RQ3:} How do delays under hot and cold conditions differ from normal-temperature conditions within each elevation band? Temperature comparisons retain concurrent-weather strata and explicit reference groups.
+\item \textbf{RQ4:} Which stop, route, and time groups exhibit persistent severe-delay patterns, and how do these patterns differ between normal and adverse weather? Weekly recurrence is assessed separately from descriptive severity rankings.
+\end{enumerate}
 
 
-Examples of how to add references using BibTex are presented here: \cite{texbook,latex:companion, latex2e, knuth:1984,lesk:1977}. You  
+\subsection{Business Intelligence Questions}
+Three illustrative personas define the intended audience. Markus, a cantonal mobility planner, needs to identify weather conditions and time periods associated with larger delays, including at higher elevations, to inform consideration of operational buffers. Lena, an operator's reliability analyst, needs to distinguish recurring problem groups from isolated disruptions when assessing improvement priorities. Noah, a commuter on the Zug to Zürich corridor, needs evidence about the stops, routes, and periods most affected under adverse conditions.
 
-\section{\label{sec:intro_motivation}Motivation}%
-
-Explain why you have chosen this project.
-
-\section{\label{sec:intro_problemdefinition}Problem Definition and Goals}
-
-
-\subsection{\label{sec:intro_brquestions}Business and Research Questions}
-
-Present the questions that your data lake implementation will answer. 
-
-
-\subsection{\label{sec:intro_biquestions}Business Intelligence Questions}
-
-Present the questions that your data warehouse implementation will answer.
+These questions support descriptive screening of improvement priorities, monitoring needs, and commuter-relevant patterns. They do not establish intervention benefits or passenger-level risk.

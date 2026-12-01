@@ -2,7 +2,7 @@
 % and modified for the Global Health Engineering chair of ETH Zurich
 
 \documentclass[
-    12pt,
+    11pt,
     a4paper,
     oneside  % single-sided layout to avoid blank pages and fancyhdr warnings
 ]{report}
@@ -16,6 +16,10 @@
 \usepackage{booktabs} % optional but recommended
 \usepackage{array}
 \usepackage{enumitem}
+\usepackage{ragged2e}
+\linespread{1.02}
+\setlength{\parskip}{3pt}
+\AtBeginDocument{\justifying}
 
 
 \begin{document}
@@ -37,7 +41,18 @@
 % TOC and lists
 \clearpage
 \pagestyle{plain}
+\setcounter{tocdepth}{2}
+\begingroup
+\footnotesize
+\setlength{\baselineskip}{11pt}
+\setlength{\parskip}{0pt}
+\makeatletter
+\renewcommand{\l@chapter}[2]{\addpenalty{-\@highpenalty}\vskip 2pt\@dottedtocline{0}{0pt}{1.5em}{\bfseries #1}{\bfseries #2}}
+\renewcommand{\l@section}{\@dottedtocline{1}{1.5em}{2.3em}}
+\renewcommand{\l@subsection}{\@dottedtocline{2}{3.8em}{3.2em}}
+\makeatother
 \tableofcontents
+\endgroup
 
 \listoftables
 \addcontentsline{toc}{chapter}{List of Tables}
@@ -59,6 +74,9 @@
 \pagenumbering{arabic}
 \pagestyle{plain}
 
+\titleclass{\chapter}{straight}
+\titlespacing*{\chapter}{0pt}{20pt}{12pt}
+
 \input{./chapters/01_introduction.tex}
 \input{./chapters/02_datalake.tex}
 \input{./chapters/03_data-ingestion.tex}
@@ -67,6 +85,8 @@
 \input{./chapters/06_datawarehouse.tex}
 \input{./chapters/07_datavisualization.tex}
 \input{./chapters/08_conclusions.tex}
+
+
 
 %%%%%%%%%%%%%%%%%%
 %% Bibliography %%
@@ -77,12 +97,16 @@
 \addcontentsline{toc}{chapter}{Bibliography}
 \pagestyle{plain}
 \begin{singlespace}
+\nocite{*}
 \printbibliography
 \end{singlespace}
 
 %%%%%%%%%%%%%
 %% Appendix %%
 %%%%%%%%%%%%%
+
+
+
 
 \appendix
 \input{./chapters/09_appendix_A.tex}

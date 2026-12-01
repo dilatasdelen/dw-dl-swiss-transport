@@ -1,28 +1,17 @@
-% !TEX root = ../main.tex
-\cleardoublepage%
-\chapter{\label{chap:ds}Data Storage}%
-\section{\label{sec:ds_dssl}Storage Layers \& Services}
+\chapter{Data Storage}
+\section{Storage Layers and Services}
+S3 holds the detailed analytical history and intermediate evidence. The approved event dataset contains 449,817,630 rows and approximately 48.1~GiB of compressed Parquet. Persistence processing additionally retains 136,496,468 weekly evidence rows. These datasets remain in object storage, with targeted Athena queries supporting detailed investigation.
 
-\begin{itemize}
-    \item Technologies chosen (S3, relational DBs, vector DBs, etc).
-\end{itemize}
+RDS PostgreSQL serves the summary-oriented relational design. The verified instance uses PostgreSQL 18.3, a \texttt{db.t4g.micro} instance, 20~GiB gp3 storage, Single-AZ deployment, and disabled storage autoscaling. The database is \texttt{datavault}, with analytical tables in schema \texttt{gold}. The approximately 8~MiB pre-load database size does not measure available instance storage.
 
+\section{Data Formats and Optimization}
+Bronze preserves native formats to retain source fidelity: protobuf for GTFS-Realtime, ZIP archives for Static data, CSV for Ist-Daten, and JSON responses for weather and elevation. Decoded snapshots use compressed JSON Lines. Prepared events and summaries use Parquet. Date and hour prefixes support bounded input selection, while reference prefixes retain feed and processing versions.
 
+Full-period persistence is divided into weekly calculations and deterministic summary buckets. Successful completion checkpoints cover 56 selected weeks and 32 final buckets. This decomposition bounds individual processing stages and permits continuation without recollecting source events. Weekly delay arrays preserve the evidence needed to compute pooled percentiles; these arrays remain internal S3 evidence rather than relational serving columns.
 
-\section{\label{sec:ds_rd}Data Formats \& Optimization}
+\section{Database Design}
+Six summary relations correspond to distinct analytical grains. Their common source, timing-status, delay-meaning, and event-type attributes prevent incompatible measures from being silently pooled. The remaining grouping fields define station comparisons, elevation-weather groups, network dimensions, temperature comparisons, or weekly persistence groups.
 
-\begin{itemize}
-    \item Choice of file formats (CSV, Parquet, JSON) with reasoning.
-\end{itemize}
+The added temperature relation has a NULL-safe unique constraint over source/status/meaning/event type, elevation band, comparison scope, concurrent weather, and temperature band. The persistence relation has a corresponding constraint over source/status/meaning/event type, stop, feed version, route namespace and key, local hour, day class, and weather scope. These are observed-group summaries, not a selection of only the highest-ranked groups. Sparse rows remain represented through flags or NULL results.
 
-
-
-\section{\label{sec:ds_nsq}Database Design} 
-
-
-\begin{itemize}
-\item For relational: ER diagrams, keys, and relationships.
-\item For NoSQL/vector: indexing, sharding, retrieval strategies
-\end{itemize}
-
-
+Integer-valued delay statistics use integer types, counts use wide integer types, and rates use floating-point types. Source creation timestamps stored as strings in Parquet require explicit conversion to timezone-aware database timestamps. A pre-existing event-detail receiving table remains unused under the selected serving approach. The implemented summary schema should therefore be understood as a relational analytical serving model rather than a populated event-fact star schema.
