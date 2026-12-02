@@ -20,3 +20,7 @@ latex/**/*.run.xml
 latex/**/*.lof
 latex/**/*.lot
 *.bak
+
+# Generated local Lambda deployment bundles (source is versioned)
+/collect_gtfs_rt*.zip
+/lambda_build/
