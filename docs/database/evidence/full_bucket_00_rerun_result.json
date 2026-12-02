@@ -1,0 +1,27 @@
+{
+  "basis": "User-supplied status, final Glue JSON and direct checkpoint/view SQL output",
+  "glue_run_id": "jr_ce758cb50c03df99469ed554e4fc5f472b9f544a49d294349c69068521229c48",
+  "audit_run_id": "ff0c78ef69c246baa7af9f2d8549da5e",
+  "status": "SUCCEEDED",
+  "glue_seconds": 563,
+  "loader_seconds": 501.25,
+  "bucket_id": 0,
+  "source_rows": 536629,
+  "stage_rows": 536629,
+  "physical_rows": 536629,
+  "key_value_mismatches": 0,
+  "target_bytes_before": 317513728,
+  "target_bytes_after": 317505536,
+  "database_bytes_before": 417437375,
+  "database_bytes_peak_observed": 1082480319,
+  "stage_bytes": 347529216,
+  "cluster_wal_bytes_during_bucket": 443102064,
+  "checkpoint_verified": true,
+  "tableau_visible_rows_before_rerun": 0,
+  "prior_cloudwatch_observation": {
+    "utc": "2026-12-01T16:42:00+00:00",
+    "free_gib": 16.492,
+    "minimum_free_gib_previous_hour": 16.101
+  },
+  "next": "Sequential remaining buckets with fresh space checks; final publication pending"
+}

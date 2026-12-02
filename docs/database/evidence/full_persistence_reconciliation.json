@@ -1,0 +1,38 @@
+{
+  "basis": "User-supplied Step Functions SUCCEEDED result and PostgreSQL checkpoint/physical-count queries",
+  "date": "2026-12-02",
+  "workflow_execution": "arn:aws:states:us-east-1:144911976943:execution:datavault-persistence-sequence:9b4fd44a-df25-4d07-b9b3-1cc63774dde3",
+  "workflow_status": "SUCCEEDED",
+  "checkpoint_buckets": 32,
+  "source_rows": 17174568,
+  "loaded_rows": 17174568,
+  "audit_key_value_mismatches": 0,
+  "physical_buckets_checked": 32,
+  "actual_rows": 17174568,
+  "bucket_count_mismatches": 0,
+  "publication_status": "ready",
+  "other_scope_pending": [
+    "Station/route lookup definitions and loading",
+    "Export final evidence and prepare Jira completion updates once agreed lookup scope resolved"
+  ],
+  "publication_updated_at_utc": "2026-12-01T23:56:23.140455+00:00",
+  "publication_verification": {
+    "checked_buckets": 32,
+    "verified_rows": 17174568,
+    "database_size_reported": "9794 MB",
+    "persistence_table_and_indexes_reported": "9698 MB"
+  },
+  "tableau_account_test": {
+    "account": "tableau_user",
+    "published_view": "gold.network_persistence",
+    "query": "SELECT * FROM gold.network_persistence LIMIT 1",
+    "returned_rows": 1,
+    "sparse_example": {
+      "sufficient_coverage": false,
+      "persistent_hotspot": null,
+      "sparse_weather_comparison": true
+    },
+    "basis": "User-supplied SQL output"
+  },
+  "summary_scope_status": "All six approved summary outputs loaded and reconciled; compact persistence serving projection approved by group and published."
+}
