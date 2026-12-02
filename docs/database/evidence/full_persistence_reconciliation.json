@@ -13,7 +13,7 @@
   "publication_status": "ready",
   "other_scope_pending": [
     "Station/route lookup definitions and loading",
-    "Export final evidence and prepare Jira completion updates once agreed lookup scope resolved"
+    "Export final evidence after the agreed lookup scope is resolved"
   ],
   "publication_updated_at_utc": "2026-12-01T23:56:23.140455+00:00",
   "publication_verification": {

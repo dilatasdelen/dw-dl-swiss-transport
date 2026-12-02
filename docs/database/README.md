@@ -1,8 +1,7 @@
 # PostgreSQL Gold serving layer — completed 2 December 2026
 
-Tasks KAN-69 (repeatable load) and KAN-70 (reconciliation) met their acceptance
-criteria for six approved summaries and the versioned stop/GTFS route lookups.
-This repository change does not post comments or change Jira statuses.
+Six approved summaries and versioned stop/GTFS route lookups were loaded,
+reconciled and checked for repeatable loading.
 
 | Serving output | Rows |
 |---|---:|
@@ -57,9 +56,12 @@ Production scripts are under `src/processing/database/`:
 Exploratory metadata/storage/rollback scripts are omitted from the submission;
 their measured capacity and rollback results remain in the evidence.
 The AWS-managed controller is under `src/orchestration/database_stepfunctions/`.
-Production script bytes are copied unchanged, preserving the deployed checksums.
+The repository scripts now include readability improvements. Historical evidence
+checksums still identify the deployed scripts that produced those results.
+These source edits have not been deployed to AWS; follow the release notes in
+[the maintenance guide](DEVELOPMENT.md) before any deployment.
 
-For an entirely new database, the original Task 3 DDL in
+For an entirely new database, the original receiver DDL in
 `sql/gold_postgresql.sql` creates the original receivers first. Then review and
 apply these files from `sql/database/` in order:
 
@@ -125,3 +127,8 @@ tests make no AWS calls. AWS integration evidence is recorded separately; rerun
 costs must be reviewed before launching any new Glue job. No schedules were
 created for these database loaders, and existing project schedules were not
 changed. Full event/weekly evidence and original Gold sources remain in S3.
+
+## Understanding and maintaining the code
+
+See [DEVELOPMENT.md](DEVELOPMENT.md) for the execution flow, transaction boundaries,
+offline checks, deployment sequence and failure-recovery procedure.

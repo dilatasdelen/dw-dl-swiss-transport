@@ -1,0 +1,60 @@
+name: Database offline checks
+
+# Scope these checks to the maintained database implementation and tooling.
+on:
+  pull_request:
+    paths:
+      - 'src/processing/database/**'
+      - 'src/orchestration/database_stepfunctions/**'
+      - 'tests/database/**'
+      - 'sql/database/**'
+      - 'requirements-database-dev.txt'
+      - '.github/workflows/database-checks.yml'
+  push:
+    paths:
+      - 'src/processing/database/**'
+      - 'src/orchestration/database_stepfunctions/**'
+      - 'tests/database/**'
+      - 'sql/database/**'
+      - 'requirements-database-dev.txt'
+      - '.github/workflows/database-checks.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: database-checks-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: requirements-database-dev.txt
+      - name: Install development formatter
+        run: python -m pip install -r requirements-database-dev.txt
+      - name: Check Python formatting
+        run: >-
+          python -m black --check src/processing/database tests/database
+          src/orchestration/database_stepfunctions/deploy_persistence_workflow.py
+      - name: Test loader conversion, source bounds and reconciliation helpers
+        run: python -m unittest discover -s tests/database -p 'test_*.py' -v
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: src/orchestration/database_stepfunctions/package-lock.json
+      - name: Install locked workflow test dependency
+        working-directory: src/orchestration/database_stepfunctions
+        run: npm ci --ignore-scripts
+      - name: Simulate workflow guards and failure paths
+        working-directory: src/orchestration/database_stepfunctions
+        run: npm test

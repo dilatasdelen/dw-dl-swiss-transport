@@ -1,9 +1,5 @@
 {
   "date": "2026-12-02",
-  "tasks": {
-    "KAN-69": "Acceptance criteria satisfied for agreed six-summary and two-lookup scope; Jira status not changed by this assistant.",
-    "KAN-70": "Acceptance criteria satisfied; reconciliation and resolved failure explanations recorded; Jira status not changed by this assistant."
-  },
   "database": "datavault",
   "schema": "gold",
   "serving_row_counts": {
@@ -38,6 +34,10 @@
   "cloudshell_handoff": "CloudShell controller stopped after successful bucket01; Standard Step Functions execution completed buckets02..31 and SUCCEEDED.",
   "workflow_execution": "arn:aws:states:us-east-1:144911976943:execution:datavault-persistence-sequence:9b4fd44a-df25-4d07-b9b3-1cc63774dde3",
   "costs": "No final invoice attribution performed; run cost estimates are not final billing. No further paid runs needed for completion.",
-  "repository_status": "Implementation/evidence are in this workspace and AWS; no Git commit/push or Jira write performed.",
-  "submission_note": "Production implementation, relevant tests, final reconciliation, source pins and capacity decision evidence are retained. Exploratory tools and redundant interim records are excluded; originals remain in the working archive."
+  "repository_status": "Historical evidence captured before the subsequent source publication and readability improvements.",
+  "submission_note": "Production implementation, relevant tests, final reconciliation, source pins and capacity decision evidence are retained. Exploratory tools and redundant interim records are excluded; originals remain in the working archive.",
+  "completion": {
+    "repeatable_load": "Completed for the approved six-summary and two-lookup scope.",
+    "reconciliation": "Counts and retained key/value comparisons recorded; resolved failures explained."
+  }
 }

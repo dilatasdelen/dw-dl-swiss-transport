@@ -41,3 +41,24 @@ Stopping a Step Functions execution does not necessarily stop an SDK-started
 Glue run. Inspect the owned Glue run separately; its 20-minute timeout remains.
 On failure, inspect the SQL checkpoints before choosing the first missing bucket
 for a new execution. Never run a second controller concurrently.
+
+## Read the state machine in phases
+
+The JSON definition stays machine-readable; this map explains its execution flow.
+
+| States | Responsibility |
+| --- | --- |
+| `Initialise`, `ValidateStart`, `BudgetBeforeStart` | Validate execution input and remaining compute allowance |
+| `ReviewJob` through `NoOtherRun` | Reject changed job/script pins and overlapping controllers |
+| `ReadStorage`, `FreshStorage`, `StoragePhase` | Require a fresh RDS metric and route to the current storage check |
+| `EnoughBeforeStart`, `StartBucket` | Start exactly one bucket only with sufficient headroom |
+| `WaitForJob`, `ReadJob`, `JobState`, `RunningBudget` | Poll the owned run and enforce runtime limits |
+| `EnoughWhileRunning` | Check storage during execution and stop the owned run if required |
+| `RecordSuccess` through `EnoughAfterRun` | Record completion and require fresh post-run storage headroom |
+| `AdvanceBucket`, `MoreBuckets` | Continue sequentially or finish pending final SQL publication |
+| `RecordFailure`, `StopIfActive`, `StopActiveJob` | Preserve failure context and attempt to stop the owned active run |
+| Named `Fail` states | Stop for investigation rather than silently retrying paid work |
+
+See [the maintenance guide](../../../docs/database/DEVELOPMENT.md) for release
+pins, offline checks and restart rules. Repository readability edits are not an
+AWS deployment; the utility still validates the historical deployed checksum.

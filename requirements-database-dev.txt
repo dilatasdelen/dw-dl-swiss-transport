@@ -1,0 +1,2 @@
+# Local formatting/CI only; never install this into the Glue job.
+black==25.1.0

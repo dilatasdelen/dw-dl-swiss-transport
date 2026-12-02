@@ -1,4 +1,4 @@
--- Run as the database administrator in datavault after the original Task3 DDL.
+-- Run as the database administrator in datavault after the original Gold receiver DDL.
 -- Creates missing roles/accounts; NEVER sets or resets passwords.
 \set ON_ERROR_STOP on
 BEGIN;

@@ -1,4 +1,5 @@
--- DRAFT: checked against supplied sample Parquet schemas; all-file check pending.
+-- Historical initial receivers, validated against the approved Parquet schemas.
+-- Persistence is subsequently migrated by setup_compact_persistence.sql.
 
 -- Additive only. Intentionally fail if either table exists: inspect drift instead of hiding it.
 

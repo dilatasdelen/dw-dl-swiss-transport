@@ -7,7 +7,7 @@ Data lake and warehouse pipeline analyzing weather, elevation, and public transp
 Updated December 2, 2026.
 
 - The approved Gold snapshot contains **449,817,630 source-specific arrival/departure events** across 381 selected service dates, including 364 historical dates. October 19, 2026 is the known missing upstream Ist-Daten date.
-- Six Gold summaries and two versioned lookup tables are loaded into PostgreSQL and reconciled against the approved sources. KAN-69 and KAN-70 acceptance criteria are met; this documentation does not change Jira statuses.
+- Six Gold summaries and two versioned lookup tables are loaded into PostgreSQL and reconciled against the approved sources.
 - Five smaller summaries and both lookups passed full live reruns without duplicate rows. Persistence passed a full bucket-00 rerun and temporary 32-bucket recovery/rerun tests; a second complete production refresh was not run.
 - Tableau account access and read-only permissions are verified. Dashboard construction and interpretation remain separate work.
 - The LaTeX report records the implemented process, final counts, storage decisions and validation limits. It remains a draft, including outstanding author declarations and visualization work.
@@ -161,7 +161,7 @@ processing reads relevant ERA5 windows.
 Each attempt writes to a separate run folder. Consumers must select one
 approved output per date to avoid counting reruns twice.
 
-## Earlier Gold validation and KAN-38 handoff
+## Earlier Gold validation and analysis handoff
 
 Script `src/processing/audit_stop_event_analysis.py` checks successful
 reports, required source coverage, duplicate-check results, and nonempty
@@ -180,7 +180,7 @@ The handoff files are stored together under:
 s3://datavault-v2/quality/stop_event_analysis_audit/run_id=e85ad74b72a34f148645542a73dd8cfe/
 ```
 
-- `input_manifest.json` lists the approved event output paths for KAN-38.
+- `input_manifest.json` lists the approved event output paths for downstream analysis.
 - `report.json` contains validation results, match rates, and coverage notes.
 
 Use the manifest's exact paths when reading Gold.
@@ -219,7 +219,7 @@ Source/stage comparisons reported zero retained key/value mismatches. Independen
 
 See [database implementation, setup order and evidence](docs/database/README.md) for the detailed runbook and test limits. Setup SQL is guarded migration code, not a script to rerun blindly over a populated database.
 
-## Submission files and their roles
+## Repository files and their roles
 
 | File or directory | Role |
 | --- | --- |
@@ -233,6 +233,9 @@ See [database implementation, setup order and evidence](docs/database/README.md)
 | `sql/database/` | Roles, audit tables, compact persistence migration, lookups and verified publication |
 | `docs/database/README.md` | Database architecture, setup sequence, permissions and repeatability notes |
 | `docs/database/evidence/` | Small JSON records of counts, provenance, timings, capacity tests and reconciliation; not the datasets |
+| `docs/database/DEVELOPMENT.md` | Execution flow, transaction boundaries, recovery and release procedure |
+| `.github/workflows/database-checks.yml` | Scoped offline formatting, loader tests and workflow simulations |
+| `requirements-database-dev.txt` | Pinned local formatter; separate from Glue runtime dependencies |
 | `tests/database/` | Offline loader checks; workflow simulations live with orchestration |
 | `latex/main.tex`, `latex/StyleAndSettings.sty` | Report entry point and formatting/navigation settings |
 | `latex/chapters/`, `latex/chapters/references.bib` | Report content and bibliography |
