@@ -1,0 +1,11 @@
+{
+  "name": "datavault-database-workflow-tests",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "test": "node test_workflow.cjs"
+  },
+  "devDependencies": {
+    "jsonata": "2.1.0"
+  }
+}

@@ -1,0 +1,5 @@
+node_modules/
+__pycache__/
+*.py[cod]
+definition.pinned.json
+deployment_record.json
