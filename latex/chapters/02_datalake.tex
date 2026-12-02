@@ -12,9 +12,9 @@ Historical weather coverage ends on 8 November 2026 UTC, whereas forecast collec
 Reference identity is versioned. A route identifier in one Static feed is not assumed to identify the same route in another version. Historical references reflect the versions assigned during preparation and do not establish a complete reconstruction of all historical timetable changes. Ist-Daten native line continuity is an analytical assumption rather than a validated cross-source route mapping.
 
 \section{Architecture}
-The lake uses Amazon S3 with Bronze, Silver, and Gold zones. Bronze preserves source responses, including protobuf snapshots, Static archives, original historical files, and weather responses. Silver contains decoded and standardised data, versioned geographical and timetable references, prediction history, event candidates, and hourly weather. Gold contains approved stop events and research summaries. Quality reports and manifests are stored alongside the processing outputs in dedicated prefixes.
+The lake uses Amazon S3 with Bronze, Silver, and Gold zones. Bronze preserves transport snapshots, Static archives, historical files, and weather responses in their native formats. Silver contains decoded and standardised data, versioned geographical and timetable references, prediction history, event candidates, and hourly weather. Gold contains approved stop events and research summaries. Quality reports and manifests are stored alongside the processing outputs in dedicated prefixes.
 
-EventBridge initiates scheduled collection and processing. Lambda performs collection, decoding, and lightweight orchestration. AWS Glue performs distributed transformations and aggregation. Athena supports inspection and monitoring over S3. PostgreSQL on Amazon RDS provides the relational serving boundary described in Chapter~\ref{chap:dw}. These components form a hybrid pipeline: object-triggered decoding follows collection, while analytical processing operates in batches.
+EventBridge initiates scheduled collection and processing. Lambda performs collection, decoding, and lightweight orchestration. AWS Glue performs distributed transformations and aggregation. Athena supports inspection and monitoring over S3. PostgreSQL on Amazon RDS serves the reconciled summaries and versioned lookups described in Chapter~\ref{chap:dw}. AWS Step Functions coordinates sequential persistence loading independently of an interactive CloudShell session. These components form a hybrid pipeline: object-triggered decoding follows collection, while analytical processing operates in batches.
 
 \begin{figure}[htbp]
 \centering
@@ -24,14 +24,14 @@ $\downarrow$ Scheduled collection and source preservation\\[3pt]
 S3 Bronze $\rightarrow$ Lambda decoding and Glue preparation $\rightarrow$ S3 Silver\\[3pt]
 $\downarrow$ Event integration, audit, and approved manifest\\[3pt]
 S3 Gold events $\rightarrow$ Research summaries and weekly evidence\\[3pt]
-$\downarrow$ Prepared JDBC serving interface\\[3pt]
-RDS PostgreSQL summary schema
+$\downarrow$ Validated Glue JDBC loading and guarded publication\\[3pt]
+RDS PostgreSQL summaries and versioned lookups
 \end{minipage}}
-\caption{Implemented lake processing and the prepared relational serving interface. The JDBC connection has been tested; the diagram does not represent completed summary publication.}
+\caption{Implemented lake processing and completed relational publication. Full events and weekly evidence remain in S3; six summaries and two versioned lookups are served through PostgreSQL. Tableau account access was verified separately from dashboard construction.}
 \label{fig:architecture}
 \end{figure}
 
 \subsection{Metadata, Versioning, and Lineage}
 The implementation records feed versions, source paths, weather products and models, processing run identifiers, rule versions, and per-date quality results. The approved event manifest selects one accepted output per service date. Final summary mappings identify exact successful attempt paths. This is necessary because a broad scan across retry folders would count alternative attempts more than once.
 
-Metadata management is a central data lake design concern \parencite{sawadogo2021}. Here, manifests and processing reports provide the concrete lineage mechanism: they link accepted inputs to validated outputs. The pinned snapshot uses summary rule version \texttt{research-summaries-v3-integrated}. Persistence retains the documented rule identifier \texttt{hotspot-persistence-v2-weekly-pilot}, including after full-period execution. Version labels describe lineage and must be interpreted alongside the recorded execution scope.
+Metadata management is a central data lake design concern \parencite{sawadogo2021}. Here, manifests and processing reports provide the concrete lineage mechanism: they link accepted inputs to validated outputs. The pinned snapshot uses summary rule version \path{research-summaries-v3-integrated}. Persistence retains the documented rule identifier \path{hotspot-persistence-v2-weekly-pilot}, including after full-period execution. Version labels describe lineage and must be interpreted alongside the recorded execution scope.

@@ -1,3 +1,4 @@
+\phantomsection
 \chapter*{Appendix}
 \addcontentsline{toc}{chapter}{Appendix}
 \begingroup
@@ -6,6 +7,41 @@
 
 \begingroup
 \let\clearpage\relax
+\section{Database Implementation and Evidence}
+The submission retains working loaders, schemas, restricted permissions, the workflow, relevant tests, and evidence. Credentials are excluded. Files are organised under:
+\begin{itemize}[leftmargin=*]
+\item \path{sql/database/}
+\item \path{src/processing/database/}
+\item \path{src/orchestration/database_stepfunctions/}
+\item \path{tests/database/}
+\item \path{docs/database/}
+\end{itemize}
+
+The final index is \path{docs/database/evidence/task4_task5_completion.json}.
+Separate summary, persistence, and lookup reconciliation files record source
+references, run identifiers, counts, and limits. Capacity and bucket-recovery
+results explain the serving decision. Earlier evidence preserves capture-time
+status; the final index records completion.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Selected successful Glue executions for integration and rerun validation. Times include Glue execution overhead.}
+\begin{tabularx}{\textwidth}{@{}Xrrr@{}}
+\toprule
+Scope & Dry run (s) & Initial live (s) & Live rerun (s)\\\midrule
+Five smaller summaries & 110 & 146 & 202\\
+Real persistence bucket 00 & -- & 408 & 563\\
+Both reference lookups & 199 & 242 & 298\\\bottomrule
+\end{tabularx}
+\label{tab:loadruntimes}
+\end{table}
+
+The retained submission tests passed 17 Python checks and 12 workflow simulations
+without AWS calls. They complement the recorded integration results. All 32
+production persistence buckets were reconciled; the real repeat-load test covered
+bucket 00. Temporary tests separately covered 32-bucket duplicate rejection,
+forced-failure rollback, and restart.
+
 \chapter{Project Evaluation Grid}\label{chap:appendixB}
 
 \chapter{Project Code Leads}\label{chap:appendixC}

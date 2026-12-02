@@ -1,18 +1,66 @@
 \chapter{Data Warehouse}\label{chap:dw}
 \section{Business Goals and Objectives}
-The relational serving design supports the planner, operator, and commuter questions introduced in Chapter~\ref{chap:intro}. Its measures are event counts, usable observations, median and upper-tail delay, severe-delay rates, weather contrasts, and recurrence classifications. Source, timing status, event type, date coverage, and sufficiency flags are essential analytical dimensions rather than optional display metadata.
+The relational serving layer supports the planner, operator, and commuter questions in Chapter~\ref{chap:intro}. Its measures include usable-event counts, median and upper-tail delay, severe-delay rates, weather contrasts, and recurrence. Source, timing status, delay meaning, event type, date coverage, and sufficiency flags remain analytical dimensions.
+
+The agreed architecture places summaries and versioned lookups in PostgreSQL, while full events and weekly evidence stay in S3. Tableau can use extracts from smaller summaries; targeted Athena queries can investigate details using selected date partitions and columns. This avoids expanding the fixed 20~GiB database for 449,817,630 events. Broad live event-level queries from Tableau would instead risk repeated Athena scans as filters and views change.
 
 \section{Data Warehouse Modeling}
-The implemented schema contains six question-specific summary tables. Weather impact uses weather grouping and category; station differences use station, canton, and elevation; elevation patterns use elevation and weather category; descriptive hotspots use dimension and dimension value; temperature comparisons use elevation, comparison scope, concurrent conditions, and temperature band; persistence uses versioned stop/route/time/weather groups. All retain source and delay semantics.
+Six summary relations and two lookups are published. The implementation is a set of analytical relations at explicit grains, rather than a populated event-fact star schema. Summary rows were defined during Gold aggregation; loading did not choose a new subset of events or retain only top-ranked or well-supported groups.
 
-The proposal described an event-fact dimensional warehouse. The implemented serving decision retains detailed events in S3 and prepares PostgreSQL for Gold summaries and small lookups. It therefore provides denormalised analytical relations at multiple explicit grains. The summaries do not constitute a populated star schema or a validated cross-source route mapping. The grouping constraints described in Chapter~\ref{chap:transformation} define how comparisons can be made without combining incompatible populations.
+Let $B$ denote source type, timing-status group, delay meaning, and event type. Every row represents an observed combination of $B$ and the dimensions in Table~\ref{tab:servinggrains}, with measures computed from contributing events. Sparse rows retain flags or NULL classifications. Missing-identifier exclusions for persistence occurred in the documented Gold preparation, not as an additional database filter.
 
-\section{Architecture}
-The RDS serving database is reached through a Glue JDBC connection configured with the restricted loader account and SSL. The verified network configuration includes an S3 gateway endpoint, a dedicated Glue security group, and a self-referencing worker-communication rule. The Glue console connection test succeeded using the project execution role. This establishes connectivity, separately from data publication.
+\begin{table}[htbp]
+\centering\small
+\caption{Published summary grains and reconciled row counts. Each grain also includes $B$.}
+\begin{tabularx}{\textwidth}{@{}lXr@{}}
+\toprule
+Relation & Additional dimensions & Rows\\\midrule
+Weather impact & Grouping and weather group & 72\\
+Station differences & DIDOK station, canton, elevation group & 39,215\\
+Elevation patterns & Elevation group, weather category & 161\\
+Descriptive hotspots & Dimension and dimension value & 78,681\\
+Temperature comparisons & Elevation, comparison scope, concurrent weather, temperature band & 443\\
+Persistence & Stop, feed version, native route namespace/key, local hour, day class, weather scope & 17,174,568\\\bottomrule
+\end{tabularx}
+\label{tab:servinggrains}
+\end{table}
 
-Role separation was implemented and tested. The loader role has intended summary read/write privileges; the Tableau role has read-only summary privileges. Both login accounts connected successfully over SSL. Neither role has permanent table-creation permission in the Gold schema or access to the event-detail table. Inserts into the newly added relations succeeded inside rolled-back test transactions. Permission-test transactions were rolled back.
+The stop lookup contains 630,343 versioned records keyed by feed version and stop identifier. The GTFS route lookup contains 31,129 records keyed by feed version and route identifier. Persistence joins require matching versions and native namespaces. Ist-Daten lines have no inferred GTFS crosswalk. Station differences use DIDOK identifiers, while persistence uses native stops. Multiple platforms and versions may share a DIDOK; directly joining raw reference rows on that unversioned identifier can multiply measures. A dashboard requiring one station label must resolve that grain explicitly.
 
-\section{Data Preparation}
-The prepared repeatable loader targets all 118,572 approved rows from the five smaller summaries. It resolves exact immutable S3 attempt paths, validates column names and types, checks count bounds and NULL-safe key uniqueness, and stages rows in temporary tables carrying target constraints. It compares staged keys and values before transactional replacement, then compares published data before commit. Advisory and table locks serialize publication; failures trigger rollback. Audit records capture manifest identity, paths, counts, mode, timestamps, and validation results.
+\section{Architecture and Access Control}
+The deployed database is \texttt{datavault}, with serving relations in schema \texttt{gold}. RDS uses PostgreSQL 18.3, \texttt{db.t4g.micro}, Single-AZ encrypted gp3 storage, and enforced SSL. A tested Glue JDBC connection uses the restricted loader login. Networking includes an S3 gateway endpoint, a dedicated Glue security group, and a self-referencing worker-communication rule.
 
-Four local tests passed for manifest scope and conversion edge cases. The loader's staging, publication, and audit mechanisms describe implemented code; local tests do not establish successful Glue integration or a completed relational load. The 17,174,568-row persistence summary has a separate storage boundary and is outside the first small-summary loader's scope. No Gold rows were removed during database preparation.
+The loader account inherits intended write and temporary-staging privileges, including bucket-specific replacement rights. The Tableau account inherits read-only serving access. Both connected successfully over SSL and lack permanent table-creation access in the Gold schema. Neither was granted event-detail access. Actual Tableau-account reads of persistence and both lookups succeeded; lookup modification-privilege checks returned false. Tableau has no direct read grant on physical persistence buckets.
+
+\section{Repeatable Loading Process}
+\subsection{Pinned Inputs and Transactional Small-Table Loads}
+The small-summary loader publishes all 118,572 rows from five exact successful Gold output paths. It checks schemas, count bounds, and NULL-safe unique keys. Temporary staging copies destination constraints. Every staged key/value is checked before replacement, and published data is checked before commit. All five relations are replaced in one transaction, with rollback on error and advisory/table locks for participating writers.
+
+The lookup loader follows the same process for both reference tables in one transaction. A manifest pins six source versions, object ETags, station checksums, route members, and expected counts. Identifiers, NULLs, and blank CSV labels are preserved. Bulk JDBC \texttt{COPY} and a local disk-backed verification ledger bound transfer overhead and memory use. Lookup loading does not recompute the research summaries.
+
+Initial small-summary dry runs reached the 20-minute timeout because per-value Python-to-Java JDBC calls were too slow. Bulk \texttt{COPY} replaced those calls. Read-back checks likewise transfer data in bulk and compare locally. Early persistence attempts exposed a reserved \texttt{JOB\_RUN\_ID} parser conflict and old code uploaded under a newer filename. Direct runtime-argument handling and SHA-256 verification of actual S3 script contents resolved these failures. Filenames alone were insufficient deployment evidence.
+
+\subsection{Persistence With Bounded Staging}
+The compact projection retains all 17,174,568 groups and scalar results. Physical storage uses 32 source-aligned partitions. Incoming rows are checked against the original deterministic hash; weather scope is excluded from that hash so related weather views remain together. Unique grains, source counts, types, and every retained value are checked.
+
+A second complete persistence copy would consume the available headroom. Instead, the loader stages and replaces one bucket at a time. Transactional truncate/insert replaces the bucket; rollback restores its previous data. The checkpoint and success audit commit with the bucket. Reruns replace rather than append. A SQLite verification ledger and file-based JDBC transfer avoid collecting an entire bucket into Python memory.
+
+Temporary tests covered all 32 sample buckets, duplicate rejection, rollback after a forced SQL error, and restart. A real 536,629-row bucket then passed initial loading and an identical rerun with zero mismatches and an approximately 303~MiB table/index footprint. These runs took 408 and 563 seconds respectively including Glue overhead. Database and cluster-wide WAL counters informed monitoring, but generated WAL is not retained WAL or free disk.
+
+Bucket transactions do not make a full refresh atomic. The \texttt{network\_persistence} view is gated during loading and opened only after all 32 checkpoints and physical counts match the same approved report. Tableau extracts should remain paused during refresh. The gate is a publication control, not a guarantee for arbitrary long-lived reader snapshots.
+
+\subsection{Durable Orchestration and Cost Controls}
+After bucket 01, the interactive CloudShell controller was stopped. A restricted AWS Step Functions Standard Workflow loaded buckets 02--31 independently of the user session. It checks job settings and the pinned script object, refuses overlapping runs, and waits for fresh RDS storage metrics. It requires at least 6~GiB free before starting the next bucket and requests stopping its active run below 5~GiB or if monitoring fails.
+
+Jobs use Glue 5.0, two G.1X workers, a 20-minute timeout, zero retries, and concurrency one. The workflow has a 20,000-second cumulative successful-runtime allowance, reserving a full run before another launch. These control compute exposure rather than guarantee total billed cost: S3, logging, monitoring, ongoing RDS, and earlier usage are separate. The sequence succeeded, followed by explicit SQL reconciliation and publication. No recurring database-load schedule was created.
+
+\section{Reconciliation and Final Results}\label{sec:databasevalidation}
+All six summaries and both lookups passed source--stage--database comparison with zero unresolved key/value mismatches. Floating-point tolerances are $10^{-12}$ absolute and relative; identifiers, integers, dates, and booleans are exact. NULL classifications remain intact. Independent SQL aggregation confirmed 32 physical persistence buckets, 17,174,568 rows, and zero bucket-count differences.
+
+The five small summaries and both complete lookups passed identical live reruns. Persistence rerun evidence covers real bucket 00 and the 32-bucket temporary mechanics test; an entire second production refresh was not run merely for testing. The same validated replacement code loaded every production bucket.
+
+Lookup coverage found zero unmatched keys among 63,446 versioned stops and 3,750 GTFS routes used by persistence. Ist-Daten lines were excluded from that GTFS join. Lookup counts remained 630,343 and 31,129 after rerunning. Increased post-rerun relation allocation reflects old versions retained for vacuum or reuse, not duplicate live rows.
+
+Audit tables record manifests, exact paths, counts, modes, timings, and outcomes. Timeouts and deployment failures are explained in saved evidence. Guarded final publication rechecked physical counts, successful audits, report identity, and a database-size threshold under the writer lock before setting status to \texttt{ready}. The actual Tableau login read published data, including an insufficient-coverage example with NULL hotspot classification.
+
+These results satisfy the repeatable-loading and reconciliation criteria for the agreed serving scope. They establish faithful publication, not dashboard usability, causal effects, or the direction of full-period weather comparisons. Appendix~\ref{chap:appendixA} identifies implementation and evidence.

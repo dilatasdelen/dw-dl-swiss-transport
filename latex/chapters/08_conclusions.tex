@@ -1,9 +1,18 @@
 \chapter{Conclusions}\label{chap:conclusions}
 \section{Discussion of the Solution}
+The pipeline integrates transport, weather, elevation, and canton context while preserving source and timing semantics. Explicit grains and approved manifests provide traceability. Its result is an S3 event history with research-specific relational summaries, rather than a single pooled punctuality measure or a fully populated event-fact star schema.
+
+Serving design required measurements beyond compressed file size. The original persistence layout was unsafe within fixed RDS storage. A group-approved compact projection retained every group and scalar result while supporting arrays stayed in S3. Bucket-wise replacement and gated publication avoided a second complete copy. Step Functions removed dependence on an interactive user session.
 
 \section{Project Outcomes}
+The approved snapshot contains 449,817,630 events across 381 selected dates. Six summaries were published, including 17,174,568 persistence groups, with 630,343 versioned stop and 31,129 GTFS route references. Retained-key/value comparisons reported zero unresolved mismatches. Independent physical counts, complete used-key lookup coverage, duplicate-safe rerun tests, and Tableau-account reads established the serving layer.
+
+These are engineering and validation outcomes. They do not alone establish weather-effect direction, passenger-level reliability, or prediction accuracy. Missing historical dates, incomplete context, different source statuses, uneven observation coverage, and sparse comparisons remain substantive limits. Pilot results must not be relabelled as full-period research conclusions.
 
 \section{Future Work}
+The next analytical work is to complete and evaluate Tableau views, document each selected population, and derive research-question conclusions from the reconciled results. Persistence extract performance, unversioned station labels, and reader coordination during refreshes require explicit treatment.
+
+Further work could validate timetable-operation denominators, establish route mappings between sources and versions, test recurrence-threshold sensitivity, and account for dependence among events sharing journeys and weather hours. These would strengthen interpretation; they are not prerequisites to the completed loading and reconciliation tasks.
 
 \section{GenAI Declaration}
 
