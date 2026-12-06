@@ -5,6 +5,7 @@ __pycache__/
 data/
 .DS_Store
 .ipynb_checkpoints/
+*.zip
 # LaTeX build files
 latex/**/*.aux
 latex/**/*.log
@@ -19,4 +20,5 @@ latex/**/*.bcf
 latex/**/*.run.xml
 latex/**/*.lof
 latex/**/*.lot
-*.bak
+# package for lambda
+rt-lambda-package/
