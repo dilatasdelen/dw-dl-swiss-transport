@@ -1,0 +1,185 @@
+{
+  "date": "2026-12-01",
+  "basis": "User-supplied Glue status/logs and direct PostgreSQL check_load_results.sql output.",
+  "implementation": "small-summaries-copy-v2",
+  "script_sha256": "8046d0ea376f0b96a65edcbbe43d920e062ab160bcaf6e71b07152f9285f6715",
+  "approved_report": "s3://datavault-v2/quality/gold_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/attempts/f7491ee1db0043599109434240e49b58/report.json",
+  "runs": [
+    {
+      "mode": "dry_run",
+      "glue_run_id": "jr_8dc795861f85be6351f4d86cd59e033fd5743b117d3d7d2050d09f25ccdbc153",
+      "audit_run_id": "9f78cadb68be48f6b109caa77aa95e6d",
+      "seconds": 110,
+      "status": "SUCCEEDED",
+      "datasets": {
+        "weather_impact": {
+          "source_rows": 72,
+          "stage_rows": 72,
+          "published_rows": null,
+          "key_value_mismatches": 0,
+          "source_path": "s3://datavault-v2/gold/analysis_integration/run_id=snapshot-42bd74a5d1b941a6b50ae364/weather_impact/attempt=3936d69c577a4e61ae45fc16a7de23c1/"
+        },
+        "stop_differences": {
+          "source_rows": 39215,
+          "stage_rows": 39215,
+          "published_rows": null,
+          "key_value_mismatches": 0,
+          "source_path": "s3://datavault-v2/gold/analysis_integration/run_id=snapshot-42bd74a5d1b941a6b50ae364/stop_differences/attempt=3c77745fc5f5498595222a071b79e7e4/"
+        },
+        "elevation_patterns": {
+          "source_rows": 161,
+          "stage_rows": 161,
+          "published_rows": null,
+          "key_value_mismatches": 0,
+          "source_path": "s3://datavault-v2/gold/analysis_integration/run_id=snapshot-42bd74a5d1b941a6b50ae364/elevation_patterns/attempt=350838bf7e5c4f34b1ee02ed22b54d6f/"
+        },
+        "network_hotspots": {
+          "source_rows": 78681,
+          "stage_rows": 78681,
+          "published_rows": null,
+          "key_value_mismatches": 0,
+          "source_path": "s3://datavault-v2/gold/analysis_integration/run_id=snapshot-42bd74a5d1b941a6b50ae364/network_hotspots/attempt=586462e588574b75ad82569ef9c6e620/"
+        },
+        "temperature_comparisons": {
+          "source_rows": 443,
+          "stage_rows": 443,
+          "published_rows": null,
+          "key_value_mismatches": 0,
+          "source_path": "s3://datavault-v2/gold/analysis_integration/run_id=snapshot-42bd74a5d1b941a6b50ae364/temperature_comparisons/attempt=d931e8cd897146a3bd035f4821c4c740/"
+        }
+      }
+    },
+    {
+      "mode": "live",
+      "glue_run_id": "jr_3dd3d41e7be4caaec4b4a2c8397b5969cf53461655b8932477a026b85ea1e4e7",
+      "audit_run_id": "84eca77b80f34f659da1db84a1940455",
+      "seconds": 146,
+      "status": "SUCCEEDED",
+      "datasets": {
+        "weather_impact": {
+          "source_rows": 72,
+          "stage_rows": 72,
+          "published_rows": 72,
+          "key_value_mismatches": 0,
+          "source_path": "s3://datavault-v2/gold/analysis_integration/run_id=snapshot-42bd74a5d1b941a6b50ae364/weather_impact/attempt=3936d69c577a4e61ae45fc16a7de23c1/"
+        },
+        "stop_differences": {
+          "source_rows": 39215,
+          "stage_rows": 39215,
+          "published_rows": 39215,
+          "key_value_mismatches": 0,
+          "source_path": "s3://datavault-v2/gold/analysis_integration/run_id=snapshot-42bd74a5d1b941a6b50ae364/stop_differences/attempt=3c77745fc5f5498595222a071b79e7e4/"
+        },
+        "elevation_patterns": {
+          "source_rows": 161,
+          "stage_rows": 161,
+          "published_rows": 161,
+          "key_value_mismatches": 0,
+          "source_path": "s3://datavault-v2/gold/analysis_integration/run_id=snapshot-42bd74a5d1b941a6b50ae364/elevation_patterns/attempt=350838bf7e5c4f34b1ee02ed22b54d6f/"
+        },
+        "network_hotspots": {
+          "source_rows": 78681,
+          "stage_rows": 78681,
+          "published_rows": 78681,
+          "key_value_mismatches": 0,
+          "source_path": "s3://datavault-v2/gold/analysis_integration/run_id=snapshot-42bd74a5d1b941a6b50ae364/network_hotspots/attempt=586462e588574b75ad82569ef9c6e620/"
+        },
+        "temperature_comparisons": {
+          "source_rows": 443,
+          "stage_rows": 443,
+          "published_rows": 443,
+          "key_value_mismatches": 0,
+          "source_path": "s3://datavault-v2/gold/analysis_integration/run_id=snapshot-42bd74a5d1b941a6b50ae364/temperature_comparisons/attempt=d931e8cd897146a3bd035f4821c4c740/"
+        }
+      }
+    },
+    {
+      "mode": "live_rerun",
+      "glue_run_id": "jr_ac9d74a8aed3276186ee0c6ecd46ec6d965d3c27a2b72a60b311fbb03e062b3a",
+      "audit_run_id": "b4ec52b430bc4e4680ef9407ea85b048",
+      "seconds": 202,
+      "status": "SUCCEEDED",
+      "datasets": {
+        "weather_impact": {
+          "source_rows": 72,
+          "stage_rows": 72,
+          "published_rows": 72,
+          "key_value_mismatches": 0,
+          "source_path": "s3://datavault-v2/gold/analysis_integration/run_id=snapshot-42bd74a5d1b941a6b50ae364/weather_impact/attempt=3936d69c577a4e61ae45fc16a7de23c1/"
+        },
+        "stop_differences": {
+          "source_rows": 39215,
+          "stage_rows": 39215,
+          "published_rows": 39215,
+          "key_value_mismatches": 0,
+          "source_path": "s3://datavault-v2/gold/analysis_integration/run_id=snapshot-42bd74a5d1b941a6b50ae364/stop_differences/attempt=3c77745fc5f5498595222a071b79e7e4/"
+        },
+        "elevation_patterns": {
+          "source_rows": 161,
+          "stage_rows": 161,
+          "published_rows": 161,
+          "key_value_mismatches": 0,
+          "source_path": "s3://datavault-v2/gold/analysis_integration/run_id=snapshot-42bd74a5d1b941a6b50ae364/elevation_patterns/attempt=350838bf7e5c4f34b1ee02ed22b54d6f/"
+        },
+        "network_hotspots": {
+          "source_rows": 78681,
+          "stage_rows": 78681,
+          "published_rows": 78681,
+          "key_value_mismatches": 0,
+          "source_path": "s3://datavault-v2/gold/analysis_integration/run_id=snapshot-42bd74a5d1b941a6b50ae364/network_hotspots/attempt=586462e588574b75ad82569ef9c6e620/"
+        },
+        "temperature_comparisons": {
+          "source_rows": 443,
+          "stage_rows": 443,
+          "published_rows": 443,
+          "key_value_mismatches": 0,
+          "source_path": "s3://datavault-v2/gold/analysis_integration/run_id=snapshot-42bd74a5d1b941a6b50ae364/temperature_comparisons/attempt=d931e8cd897146a3bd035f4821c4c740/"
+        }
+      }
+    }
+  ],
+  "scope_total_rows": 118572,
+  "rerun_result": "Same source, stage and published counts; all keys and values compared with zero mismatches in both live runs.",
+  "prior_failures": [
+    {
+      "glue_run_id": "jr_fe19c45cea38de0ff3a5171a02c80bcf054836b48d004ac910fb80509cd856fd",
+      "status": "TIMEOUT",
+      "seconds": 1201,
+      "cause": "Original per-value JDBC transfer too slow."
+    },
+    {
+      "glue_run_id": "jr_6e0d7916fb6b1fab595a5da81afcb95e593f2b737adc4e2284f21e69b831944b",
+      "status": "TIMEOUT",
+      "seconds": 1201,
+      "cause": "S3 script named v2 still contained original code; later corrected and SHA256 verified."
+    }
+  ],
+  "pending": [
+    "Persistence storage assessment and load",
+    "Approved station/route lookups"
+  ],
+  "task_scope_status": "Five small summaries loaded/reconciled; full Tasks 4 and 5 remain incomplete.",
+  "direct_postgresql_verification": {
+    "date": "2026-12-01",
+    "counts": {
+      "weather_impact": 72,
+      "stop_differences": 39215,
+      "elevation_patterns": 161,
+      "network_hotspots": 78681,
+      "temperature_comparisons": 443
+    },
+    "table_and_indexes_reported": {
+      "weather_impact": "96 kB",
+      "stop_differences": "28 MB",
+      "elevation_patterns": "160 kB",
+      "network_hotspots": "56 MB",
+      "temperature_comparisons": "488 kB",
+      "network_persistence": "32 kB"
+    },
+    "stale_timeout_audit_ids": [
+      "9802561b08d84e8993ee314324e8f199",
+      "f63e880d4c554daf8d68f9125e50097c"
+    ],
+    "audit_status_correction": "User reported UPDATE 2; both known timeout audit records changed from running to failed/GlueTimeout."
+  }
+}

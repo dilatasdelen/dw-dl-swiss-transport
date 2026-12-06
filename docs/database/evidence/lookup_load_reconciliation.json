@@ -1,0 +1,100 @@
+{
+  "basis": "User-supplied AWS Glue status/output and direct PostgreSQL/Tableau-account SQL results",
+  "date": "2026-12-02",
+  "source_inspection": "lookup_source_inspection.json",
+  "manifest_versions": [
+    "20261104",
+    "20261107",
+    "20261111",
+    "20261114",
+    "20261118",
+    "20261121"
+  ],
+  "script_sha256": "e303f362da80af9384c303745803e9a695f103209135b2d9ef48dc2a410b809e",
+  "runs": [
+    {
+      "mode": "dry_run",
+      "glue_run_id": "jr_9e4d6fa5a155a88597aa21476e8336a970f7142bdae4f4665c904c8289f34469",
+      "audit_run_id": "0e122a0ae69d4d04acf36d75a8371502",
+      "glue_seconds": 199,
+      "loader_seconds": 127.72,
+      "status": "SUCCEEDED",
+      "counts_match": true,
+      "key_value_mismatches": 0
+    },
+    {
+      "mode": "live",
+      "glue_run_id": "jr_88233fe00bf04a89bff39d2938b921203c9bad36790654a0a5d23d01fa954268",
+      "audit_run_id": "e3bbfb3ea6464418823bad383f219f82",
+      "glue_seconds": 242,
+      "loader_seconds": 180.06,
+      "status": "SUCCEEDED",
+      "counts_match": true,
+      "key_value_mismatches": 0
+    },
+    {
+      "mode": "live_rerun",
+      "glue_run_id": "jr_38f626775236fcaaf95693f2452c9fc7ddebf72b69fdffed8d84605eec096a09",
+      "audit_run_id": "6dbc23135a5d4bd983e71b146470299c",
+      "glue_seconds": 298,
+      "loader_seconds": 199.21,
+      "status": "SUCCEEDED",
+      "counts_match": true,
+      "key_value_mismatches": 0
+    }
+  ],
+  "datasets": {
+    "station_lookup": {
+      "source_rows": 630343,
+      "stage_rows": 630343,
+      "published_rows": 630343,
+      "key_value_mismatches": 0,
+      "key": [
+        "reference_feed_version",
+        "stop_id"
+      ],
+      "first_live_table_index_bytes": 189997056,
+      "rerun_table_index_bytes": 370778112
+    },
+    "gtfs_route_lookup": {
+      "source_rows": 31129,
+      "stage_rows": 31129,
+      "published_rows": 31129,
+      "key_value_mismatches": 0,
+      "key": [
+        "reference_feed_version",
+        "route_id"
+      ],
+      "first_live_table_index_bytes": 3506176,
+      "rerun_table_index_bytes": 6979584
+    }
+  },
+  "direct_sql_counts": {
+    "station_lookup": 630343,
+    "gtfs_route_lookup": 31129
+  },
+  "database_size_reported": "10155 MB",
+  "coverage": {
+    "persistence_versioned_stop_keys": {
+      "distinct_used": 63446,
+      "unmatched": 0
+    },
+    "persistence_versioned_gtfs_route_keys": {
+      "distinct_used": 3750,
+      "unmatched": 0
+    }
+  },
+  "tableau_account": {
+    "current_user": "tableau_user",
+    "station_read_returned_row": true,
+    "route_read_returned_row": true,
+    "station_write": false,
+    "route_write": false
+  },
+  "limitations": [
+    "Lookup stations include platforms and out-of-study locations for the selected feed versions; they are not630343 unique physical stations.",
+    "DIDOK is nonunique across platforms/versions. Do not multiply unversioned station-summary measures by joining raw references on DIDOK.",
+    "No GTFS-to-Ist-Daten line crosswalk inferred.",
+    "DELETE/INSERT lookup reruns retain dead tuples until vacuum/reuse; doubled relation allocation is not duplicate live rows. No VACUUM FULL or storage resize performed."
+  ]
+}

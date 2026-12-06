@@ -62,7 +62,7 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %% Hyperref is the last package %%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\usepackage[pdfauthor={Author},pdftitle={Title},pdfsubject={Bachelor Thesis/Semester Project/Master Thesis},pdfkeywords={keyword1, keyword2, keyword3},pdfproducer={Overleaf},pdfcreator={Author},linktocpage=true,linkcolor=lightblue,colorlinks=true,citecolor=lightblue,urlcolor=lightblue,bookmarks=false,hypertexnames=true,pdfpagelayout=SinglePage]{hyperref}
+\usepackage[pdfauthor={Author},pdftitle={Title},pdfsubject={Bachelor Thesis/Semester Project/Master Thesis},pdfkeywords={keyword1, keyword2, keyword3},pdfproducer={Overleaf},pdfcreator={Author},linktoc=all,linkcolor=lightblue,colorlinks=true,citecolor=lightblue,urlcolor=lightblue,bookmarks=true,hypertexnames=true,pdfpagelayout=SinglePage]{hyperref}
 
 \addbibresource{./chapters/references.bib}
 
@@ -138,18 +138,38 @@
 
 \renewcommand{\floatpagefraction}{.8}
 
+% Put heading destinations inside the heading line, so a page break cannot
+% leave a chapter/section anchor behind on the previous page.
+\makeatletter
+\newcommand{\ReportSavedHeadingAnchor}{}
+% Recent LaTeX kernels create refstepcounter targets through MakeLinkTarget,
+% bypassing titlesec's older Hy@raisedlink capture. Defer that target as well.
+\@ifundefined{LinkTargetOff}{}{%
+  \def\ttl@Hy@refstepcounter#1{%
+    \LinkTargetOff\refstepcounter{#1}\LinkTargetOn
+    \hyper@makecurrent{#1}%
+    \edef\ttl@Hy@saveanchor{%
+      \noexpand\Hy@raisedlink{%
+        \noexpand\hyper@anchorstart{\@currentHref}\noexpand\hyper@anchorend}}%
+  }%
+}
+\patchcmd{\ttl@select}{\ttl@Hy@saveanchor}
+  {\let\ReportSavedHeadingAnchor\ttl@Hy@saveanchor}
+  {}{\PackageError{StyleAndSettings}{Heading anchor patch failed}{Check titlesec/hyperref compatibility.}}
+\makeatother
+
 % --- Compact chapter/section spacing ---
-\titleformat{\chapter}[hang]{\LARGE\bfseries\sffamily}{\thechapter}{2em}{}
+\titleformat{\chapter}[hang]{\LARGE\bfseries\sffamily}{\thechapter}{2em}{\ReportSavedHeadingAnchor}
 \titlespacing*{\chapter}{0pt}{-5pt}{20pt}
 
 
-\titleformat{\section}[hang]{\large\bfseries\sffamily}{\thesection}{1em}{}
+\titleformat{\section}[hang]{\large\bfseries\sffamily}{\thesection}{1em}{\ReportSavedHeadingAnchor}
 \titlespacing*{\section}{20pt}{12pt}{5pt}
 
-\titleformat{\subsection}[hang]{\normalsize\bfseries\sffamily}{\thesubsection}{1em}{}
+\titleformat{\subsection}[hang]{\normalsize\bfseries\sffamily}{\thesubsection}{1em}{\ReportSavedHeadingAnchor}
 \titlespacing*{\subsection}{20pt}{10pt}{5pt}
 
-\titleformat{\subsubsection}[hang]{\normalsize\itshape\sffamily}{\thesubsubsection}{1em}{}
+\titleformat{\subsubsection}[hang]{\normalsize\itshape\sffamily}{\thesubsubsection}{1em}{\ReportSavedHeadingAnchor}
 \titlespacing*{\subsubsection}{20pt}{8pt}{4pt}
 
 \renewcommand{\familydefault}{\sfdefault}

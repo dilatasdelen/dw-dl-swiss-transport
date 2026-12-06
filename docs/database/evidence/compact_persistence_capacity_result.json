@@ -1,0 +1,28 @@
+{
+  "basis": "User-supplied Glue result and storage log excerpt",
+  "glue_run_id": "jr_04e66d4d05dc45f67766c6ccb18a6dfdd000a4687901a28787c717834a209d06",
+  "audit_run_id": "f083e37453134581a7e235a59b4ae76b",
+  "status": "SUCCEEDED",
+  "glue_seconds": 133,
+  "sample_rows": 16384,
+  "full_rows": 17174568,
+  "sample_bytes": 10108928,
+  "bytes_per_row": 617,
+  "estimated_full_gib": 9.868953801691532,
+  "estimated_full_plus_50_percent_gib": 14.803430702537298,
+  "original_estimated_gib": 17.066732101142406,
+  "estimated_saving_gib": 7.197778299450874,
+  "omitted_columns": [
+    "eligible_week_starts",
+    "observed_service_dates",
+    "valid_week_starts",
+    "weather_models",
+    "weather_products"
+  ],
+  "permanent_gold_changes": false,
+  "limitations": [
+    "Sample estimates do not prove full-scale fit",
+    "WAL, old table retention, staging, refresh coordination and operating headroom remain to assess"
+  ],
+  "next_step": "Temporary bucket-refresh mechanics experiment; group approval needed before production layout changes"
+}

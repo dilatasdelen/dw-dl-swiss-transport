@@ -1,0 +1,477 @@
+{
+  "Comment": "Sequential approved persistence loading02..31; fixed workers, no retries, storage guards; never publishes Tableau view.",
+  "QueryLanguage": "JSONata",
+  "TimeoutSeconds": 32400,
+  "StartAt": "Initialise",
+  "States": {
+    "Initialise": {
+      "Type": "Pass",
+      "Assign": {
+        "bucket": "{% $exists($states.input.start_bucket) ? $states.input.start_bucket : 2 %}",
+        "usedSeconds": 0,
+        "completed": [],
+        "active": false,
+        "runId": "",
+        "phase": "pre",
+        "postStarted": 0,
+        "requiredMetricMillis": 0,
+        "expectedEtag": "__PIN_ETAG__",
+        "failureReason": "Preflight or capacity check failed"
+      },
+      "Output": {},
+      "Next": "ValidateStart"
+    },
+    "ValidateStart": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Condition": "{% $type($bucket)='number' ? ($bucket >= 2 and $bucket <= 31 and $floor($bucket)=$bucket) : false %}",
+          "Next": "BudgetBeforeStart"
+        }
+      ],
+      "Default": "InvalidStart"
+    },
+    "BudgetBeforeStart": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Condition": "{% $usedSeconds + 1200 <= 20000 %}",
+          "Next": "ReviewJob"
+        }
+      ],
+      "Default": "BudgetReached"
+    },
+    "ReviewJob": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::aws-sdk:glue:getJob",
+      "Arguments": {
+        "JobName": "datavault-load-persistence-bucket"
+      },
+      "Output": {},
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "Assign": {
+            "failureReason": "AWS request failed"
+          },
+          "Next": "StopIfActive"
+        }
+      ],
+      "Next": "CheckJob",
+      "Assign": {
+        "job": "{% $states.result.Job %}"
+      }
+    },
+    "CheckJob": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Condition": "{% ($job.Command.ScriptLocation='s3://datavault-v2/scripts/postgresql/glue_load_persistence_bucket_v2.py') and ($job.GlueVersion='5.0') and ($job.NumberOfWorkers=2) and ($job.WorkerType='G.1X') and ($job.Timeout=20) and ($job.MaxRetries=0) and ($job.ExecutionProperty.MaxConcurrentRuns=1) and ($not($job.JobRunQueuingEnabled = true)) and ($count($job.Connections.Connections)=1) and ($job.Connections.Connections[0]='datavault-gold-postgres') and ($not($exists($job.NonOverridableArguments)) or $count($keys($job.NonOverridableArguments))=0) and ($count($filter($keys($job.DefaultArguments),function($k){$not($k in [\"--CONNECTION_NAME\", \"--BUCKET_ID\", \"--job-language\", \"--TempDir\", \"--enable-metrics\", \"--enable-observability-metrics\", \"--enable-continuous-cloudwatch-log\", \"--conf\", \"--enable-job-insights\"])}))=0) and ($lookup($job.DefaultArguments,'--CONNECTION_NAME')='datavault-gold-postgres') and ($not($exists($lookup($job.DefaultArguments,'--conf'))) or $lookup($job.DefaultArguments,'--conf')='spark.sql.catalog.glue_catalog.glue.skip-name-validation=true') and ($not($exists($lookup($job.DefaultArguments,'--enable-job-insights'))) or $lookup($job.DefaultArguments,'--enable-job-insights') in ['true','false']) %}",
+          "Next": "CheckScriptObject"
+        }
+      ],
+      "Default": "ConfigurationChanged"
+    },
+    "CheckScriptObject": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::aws-sdk:s3:headObject",
+      "Arguments": {
+        "Bucket": "datavault-v2",
+        "Key": "scripts/postgresql/glue_load_persistence_bucket_v2.py"
+      },
+      "Output": {},
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "Assign": {
+            "failureReason": "AWS request failed"
+          },
+          "Next": "StopIfActive"
+        }
+      ],
+      "Next": "CheckScriptEtag",
+      "Assign": {
+        "actualEtag": "{% $states.result.ETag %}"
+      }
+    },
+    "CheckScriptEtag": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Condition": "{% $actualEtag=$expectedEtag %}",
+          "Next": "CheckOtherRuns"
+        }
+      ],
+      "Default": "ConfigurationChanged"
+    },
+    "CheckOtherRuns": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::aws-sdk:glue:getJobRuns",
+      "Arguments": {
+        "JobName": "datavault-load-persistence-bucket",
+        "MaxResults": 10
+      },
+      "Output": {},
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "Assign": {
+            "failureReason": "AWS request failed"
+          },
+          "Next": "StopIfActive"
+        }
+      ],
+      "Next": "NoOtherRun",
+      "Assign": {
+        "otherActive": "{% $count($states.result.JobRuns[JobRunState in ['STARTING','RUNNING','STOPPING','WAITING']]) %}"
+      }
+    },
+    "NoOtherRun": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Condition": "{% $otherActive=0 %}",
+          "Next": "SetPrePhase"
+        }
+      ],
+      "Default": "OtherRunActive"
+    },
+    "SetPrePhase": {
+      "Type": "Pass",
+      "Assign": {
+        "phase": "pre"
+      },
+      "Output": {},
+      "Next": "ReadStorage"
+    },
+    "ReadStorage": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::aws-sdk:cloudwatch:getMetricData",
+      "Arguments": {
+        "StartTime": "{% $fromMillis($millis()-900000) %}",
+        "EndTime": "{% $now() %}",
+        "ScanBy": "TimestampDescending",
+        "MaxDatapoints": 1,
+        "MetricDataQueries": [
+          {
+            "Id": "storage",
+            "MetricStat": {
+              "Metric": {
+                "Namespace": "AWS/RDS",
+                "MetricName": "FreeStorageSpace",
+                "Dimensions": [
+                  {
+                    "Name": "DBInstanceIdentifier",
+                    "Value": "datavault-postgres"
+                  }
+                ]
+              },
+              "Period": 60,
+              "Stat": "Minimum"
+            },
+            "ReturnData": true
+          }
+        ]
+      },
+      "Output": {},
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "Assign": {
+            "failureReason": "Storage metrics request failed"
+          },
+          "Next": "StopIfActive"
+        }
+      ],
+      "Next": "FreshStorage",
+      "Assign": {
+        "metricMillis": "{% $exists($states.result.MetricDataResults[0].Timestamps[0]) ? ($type($states.result.MetricDataResults[0].Timestamps[0])='number' ? $states.result.MetricDataResults[0].Timestamps[0]*1000 : $toMillis($states.result.MetricDataResults[0].Timestamps[0])) : 0 %}",
+        "freeBytes": "{% $exists($states.result.MetricDataResults[0].Values[0]) ? $states.result.MetricDataResults[0].Values[0] : -1 %}"
+      }
+    },
+    "FreshStorage": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Condition": "{% $freeBytes >= 0 and $metricMillis >= $millis()-600000 and $metricMillis <= $millis()+60000 %}",
+          "Next": "StoragePhase"
+        }
+      ],
+      "Default": "StopIfActive"
+    },
+    "StoragePhase": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Condition": "{% $phase='pre' %}",
+          "Next": "EnoughBeforeStart"
+        },
+        {
+          "Condition": "{% $phase='poll' %}",
+          "Next": "EnoughWhileRunning"
+        }
+      ],
+      "Default": "FreshPostRun"
+    },
+    "EnoughBeforeStart": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Condition": "{% $freeBytes >= 6442450944 %}",
+          "Next": "StartBucket"
+        }
+      ],
+      "Default": "InsufficientSpace"
+    },
+    "StartBucket": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::aws-sdk:glue:startJobRun",
+      "Arguments": {
+        "JobName": "datavault-load-persistence-bucket",
+        "Arguments": {
+          "--BUCKET_ID": "{% $string($bucket) %}"
+        },
+        "NumberOfWorkers": 2,
+        "WorkerType": "G.1X",
+        "Timeout": 20
+      },
+      "Output": {},
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "Assign": {
+            "failureReason": "StartJobRun failed; inspect job history before resuming"
+          },
+          "Next": "StopIfActive"
+        }
+      ],
+      "Next": "WaitForJob",
+      "Assign": {
+        "runId": "{% $states.result.JobRunId %}",
+        "active": true
+      }
+    },
+    "WaitForJob": {
+      "Type": "Wait",
+      "Seconds": 60,
+      "Next": "ReadJob"
+    },
+    "ReadJob": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::aws-sdk:glue:getJobRun",
+      "Arguments": {
+        "JobName": "datavault-load-persistence-bucket",
+        "RunId": "{% $runId %}"
+      },
+      "Output": {},
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "Assign": {
+            "failureReason": "Could not monitor current Glue run"
+          },
+          "Next": "StopIfActive"
+        }
+      ],
+      "Next": "JobState",
+      "Assign": {
+        "run": "{% $states.result.JobRun %}"
+      }
+    },
+    "JobState": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Condition": "{% $run.JobRunState='SUCCEEDED' %}",
+          "Next": "RecordSuccess"
+        },
+        {
+          "Condition": "{% $run.JobRunState in ['FAILED','TIMEOUT','STOPPED','ERROR','EXPIRED'] %}",
+          "Next": "RecordFailure"
+        },
+        {
+          "Condition": "{% $run.JobRunState in ['STARTING','RUNNING','STOPPING','WAITING'] %}",
+          "Next": "RunningBudget"
+        }
+      ],
+      "Default": "StopIfActive"
+    },
+    "RunningBudget": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Condition": "{% $usedSeconds + ($exists($run.ExecutionTime) ? $run.ExecutionTime : 0) <= 20000 %}",
+          "Next": "SetPollPhase"
+        }
+      ],
+      "Default": "StopIfActive"
+    },
+    "SetPollPhase": {
+      "Type": "Pass",
+      "Assign": {
+        "phase": "poll"
+      },
+      "Output": {},
+      "Next": "ReadStorage"
+    },
+    "EnoughWhileRunning": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Condition": "{% $freeBytes >= 5368709120 %}",
+          "Next": "WaitForJob"
+        }
+      ],
+      "Default": "StopIfActive"
+    },
+    "RecordSuccess": {
+      "Type": "Pass",
+      "Assign": {
+        "active": false,
+        "usedSeconds": "{% $usedSeconds + $max([60, $exists($run.ExecutionTime) ? $run.ExecutionTime : 60]) %}",
+        "phase": "post",
+        "postStarted": "{% $millis() %}",
+        "requiredMetricMillis": "{% $floor(($exists($run.CompletedOn) ? ($type($run.CompletedOn)='number' ? $run.CompletedOn*1000 : $toMillis($run.CompletedOn)) : $millis())/60000)*60000+60000 %}"
+      },
+      "Output": {},
+      "Next": "ReadStorage"
+    },
+    "FreshPostRun": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Condition": "{% $metricMillis >= $requiredMetricMillis %}",
+          "Next": "EnoughAfterRun"
+        },
+        {
+          "Condition": "{% $millis()-$postStarted < 600000 %}",
+          "Next": "WaitForPostMetric"
+        }
+      ],
+      "Default": "InsufficientSpace"
+    },
+    "WaitForPostMetric": {
+      "Type": "Wait",
+      "Seconds": 30,
+      "Next": "ReadStorage"
+    },
+    "EnoughAfterRun": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Condition": "{% $freeBytes >= 6442450944 %}",
+          "Next": "AdvanceBucket"
+        }
+      ],
+      "Default": "InsufficientSpace"
+    },
+    "AdvanceBucket": {
+      "Type": "Pass",
+      "Assign": {
+        "completed": "{% $append($completed,{'bucket_id':$bucket,'glue_run_id':$runId,'seconds':$run.ExecutionTime,'free_gib_after':$freeBytes/1073741824}) %}",
+        "bucket": "{% $bucket+1 %}"
+      },
+      "Output": {},
+      "Next": "MoreBuckets"
+    },
+    "MoreBuckets": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Condition": "{% $bucket <= 31 %}",
+          "Next": "BudgetBeforeStart"
+        }
+      ],
+      "Default": "FinishedPendingSQL"
+    },
+    "RecordFailure": {
+      "Type": "Pass",
+      "Assign": {
+        "active": false,
+        "failureReason": "{% 'Glue bucket ' & $string($bucket) & ' ended ' & $run.JobRunState & '; no retry'  %}"
+      },
+      "Output": {},
+      "Next": "StoppedForReview"
+    },
+    "StopIfActive": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Condition": "{% $active %}",
+          "Next": "StopActiveJob"
+        }
+      ],
+      "Default": "StoppedForReview"
+    },
+    "StopActiveJob": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::aws-sdk:glue:batchStopJobRun",
+      "Arguments": {
+        "JobName": "datavault-load-persistence-bucket",
+        "JobRunIds": "{% [$runId] %}"
+      },
+      "Output": {},
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "Next": "StoppedForReview"
+        }
+      ],
+      "Next": "StoppedForReview"
+    },
+    "StoppedForReview": {
+      "Type": "Fail",
+      "Error": "PersistenceSequenceStopped",
+      "Cause": "{% $failureReason %}"
+    },
+    "InvalidStart": {
+      "Type": "Fail",
+      "Error": "InvalidStartBucket",
+      "Cause": "Start bucket must be an integer02..31"
+    },
+    "ConfigurationChanged": {
+      "Type": "Fail",
+      "Error": "ConfigurationChanged",
+      "Cause": "Reviewed job configuration or script object changed"
+    },
+    "OtherRunActive": {
+      "Type": "Fail",
+      "Error": "OtherRunActive",
+      "Cause": "Another Glue run is active; no new load started"
+    },
+    "InsufficientSpace": {
+      "Type": "Fail",
+      "Error": "StorageGuard",
+      "Cause": "Insufficient or delayed post-run storage metrics; no next bucket started"
+    },
+    "BudgetReached": {
+      "Type": "Fail",
+      "Error": "ComputeAllowance",
+      "Cause": "Runtime allowance reached; no next bucket started"
+    },
+    "FinishedPendingSQL": {
+      "Type": "Pass",
+      "Output": {
+        "status": "all_requested_buckets_succeeded_pending_sql_reconciliation",
+        "completed": "{% $completed %}",
+        "execution_seconds": "{% $usedSeconds %}",
+        "published_to_tableau": false
+      },
+      "End": true
+    }
+  }
+}

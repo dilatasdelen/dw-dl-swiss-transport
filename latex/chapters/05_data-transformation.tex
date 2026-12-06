@@ -1,42 +1,82 @@
-% !TEX root = ../main.tex
-\cleardoublepage%
-\chapter{\label{chap:dt}Data Transformation}%
+\chapter{Data Transformation}\label{chap:transformation}
+\section{Transformation Logic}
+\subsection{Spatial and Temporal Integration}
+Stop coordinates are assigned to cantons using swissBOUNDARIES3D release \texttt{2026-01} and the Swiss projected coordinate system EPSG:2056. The documented feed \texttt{20261104} reference contains 105,021 stop rows, of which 16,062 are in the four study cantons. Platforms resolve through their parent station in the matching Static feed. The verified elevation reference contains 4,441 parent stations and uses the key (feed version, parent stop identifier).
 
-\section{\label{sec:ds_tl}Transformation Logic}
+Transport timestamps are standardised to UTC. Ist-Daten stop visits become separate scheduled arrival and departure events. Weather joins use mapped location and the scheduled event's UTC hour. GTFS-Realtime uses forecasts available by prediction publication time; Ist-Daten uses historical reanalysis. This distinction prevents later forecast snapshots from being treated as information available at an earlier prediction time.
 
+Cross-version reference reuse is conditional. Elevation reuse requires identical parent station identifier, DIDOK identifier, and coordinates. Weather-map reuse requires identical stop identifier, DIDOK identifier, coordinates, and canton. Unmatched geographical or environmental context remains flagged.
 
-\begin{itemize}
+\subsection{Event Identity and Delay Meaning}
+The Gold key is (source type, event key). GTFS-Realtime candidates are deduplicated across runs using publication timestamps and deterministic tie-breaking. The selected value is the latest valid published prediction under the implemented selection rules, not a verified final realised delay. Ist-Daten statuses remain separate: \texttt{REAL} is labelled measured, \texttt{GESCHAETZT} estimated, \texttt{PROGNOSE} forecast in source, and \texttt{UNBEKANNT} unknown.
 
-\item Step-by-step description of transformations (joins, aggregations, filtering, enrichment).
-\item Flow diagrams showing transformation pipelines.
+Delay statistics exclude cancelled events and null delay values while retaining their counts separately. Negative delays remain interpretable as early events. Median and 90th-percentile delay use Spark's approximate percentile calculation with accuracy 10,000. The severe-delay rate is
+\[
+ r_{\mathrm{severe}}=\frac{\#\{\text{usable events with delay}\geq180\text{ seconds}\}}{\#\{\text{usable events}\}}.
+\]
+The denominator is a source-specific event population. It is neither passenger exposure nor a timetable-based service completion rate.
 
-\end{itemize}
+\subsection{Weather and Elevation Comparisons}
+For RQ1 and station comparisons, weather categories follow a priority order: snow at snowfall of at least 0.1~cm per hour, rain at precipitation of at least 1~mm per hour, strong wind at wind speed of at least 39~km/h, then frost at temperature at or below 0~$^\circ$C. An eligible weather row not meeting these conditions is classified as normal; missing weather is separate. The priority rule makes categories mutually exclusive but does not imply that hazards cannot co-occur. The implemented weather-availability gate accepts a matched row with temperature or precipitation present, so a normal category is not proof that every hazard measurement is complete.
 
-\section{\label{sec:ds_dc}Data Cleaning \& Preparation}
+RQ3 uses independent temperature bands: cold below 0~$^\circ$C, normal from 0 up to but excluding 25~$^\circ$C, and hot at or above 25~$^\circ$C. Elevation bands are low below 500~m, medium from 500 up to but excluding 1,000~m, and high at or above 1,000~m. Unknown elevation remains explicit. The temperature rules are project comparison definitions, not official hourly warning categories.
 
+Each hot or cold group is compared with the normal-temperature group sharing its other dimensions. Outputs contain both pooled concurrent conditions and separate combinations of rain, snow, and strong wind. A concurrent-weather label of none requires all three measurements to be available and below threshold. Missing concurrent measurements produce an unknown stratum. The two comparison scopes overlap and must not be added together. Differences are extreme-temperature minus normal-temperature values. At least 30 usable observations on each side are required for a supported comparison; this screen does not establish statistical significance or independence.
 
-\begin{itemize}
-    \item Techniques for handling missing values, outliers, duplicates.
-\item Assumptions made in imputation or filtering.
-\item Standardization (units, formats, types).
+\subsection{Weekly Hotspot Persistence}
+RQ4 groups events by source, timing status, delay meaning, event type, native stop identifier, feed version, route namespace and identifier, scheduled local hour, and weekday/weekend class. GTFS route identifiers and Ist-Daten line identifiers remain distinct. Missing identifying fields are recorded in exclusion diagnostics rather than merged into a single unidentified hotspot.
 
-\end{itemize}
+One recurrence period is a Monday-to-Sunday service week. Scheduled UTC time is converted to Europe/Zurich for hour and day class, while service date determines service week. Repeated autumn daylight-saving hours share a local-hour bucket. Partial boundary or version weeks can contribute to pooled delay statistics but cannot qualify as valid recurrence periods.
 
+A valid week requires at least ten usable events. A severe week has at least 20\% severe-delay events. A group has sufficient coverage when it has at least five valid weeks and valid weeks cover at least half its eligible weeks. It is classified as persistent when at least half the valid weeks are severe. Insufficiently supported groups receive a NULL classification. Eligibility is based on approved source/version coverage rather than only weeks in which the group appears. Without a validated timetable-operation denominator, this is an observation-coverage screen rather than scheduled-service reliability.
 
-\section{\label{sec:ds_dq}Data Quality \& Validation}
+These thresholds are operational project choices. In the documented November coverage diagnostic, a ten-event weekly threshold retained approximately 70\% of usable measured Ist-Daten events, whereas a thirty-event threshold retained approximately 25\%. The selected rule consequently favours observable, busier service groups and does not justify whole-network generalisation.
 
+Persistence is calculated separately for all weather, normal, adverse, and unknown weather scopes. Overall scope overlaps the specific scopes. Weather comparisons require adequate support on both sides; sparse flags and date bounds remain visible. Pooled percentiles are calculated from delay evidence rather than averages of weekly percentiles.
 
-\begin{itemize}
-\item Analysis for accuracy, consistency, completeness, timeliness.
-\item Monitoring of data drift or anomalies
-\end{itemize}
+\section{Data Cleaning and Preparation}
+Cleaning preserves uncertainty instead of replacing absent context with plausible values. Cancelled events, null delays, missing joins, and unknown statuses have separate representations. Cross-run deduplication prevents repeated published updates from inflating event counts. Version-aware references reduce inappropriate joins between changing identifiers. Native stop groups used for persistence are distinct from the DIDOK station identifiers used for station comparisons. Parent-station resolution supports context enrichment and does not make these analytical grains interchangeable.
 
+The station-difference summary screens comparisons for observation support. Threshold flags identify usability, not causal validity. Seasonal composition, different observation dates, service mix, and source coverage can influence normal/adverse contrasts. Event counts do not measure independent samples because arrivals and departures may belong to the same journey and many events share weather hours.
 
-\section{\label{sec:ds_sr}Scalability \& Reusability}
+\section{Data Quality and Validation}
+The approved event audit covers 381 selected service dates, including 364 historical dates. Sixty missing Silver hourly processing windows were repaired; no deferred dates remained at the pinned cutoff. The known upstream omission of historical 19 October 2026 is retained. The audit checks reports, expected source coverage, successful duplicate checks, and nonempty Parquet presence. It relies on producer validation and is not an independent rereading of every event.
 
+\begin{table}[htbp]
+\centering
+\caption{Approved Gold outputs through 25 November 2026. Counts describe summary rows, not distinct stops or journeys.}
+\begingroup
+\small
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{0.9}
+\begin{tabular}{lr}
+\toprule
+Dataset & Rows\\\midrule
+Weather impact & 72\\
+Station differences & 39,215\\
+Elevation patterns & 161\\
+Network descriptive hotspots & 78,681\\
+Temperature comparisons & 443\\
+Network persistence & 17,174,568\\
+Weekly persistence evidence & 136,496,468\\\bottomrule
+\end{tabular}
+\endgroup
+\label{tab:goldoutputs}
+\end{table}
 
-\begin{itemize}
-\item Reusability of transformation scripts.
-\item Modularity of pipelines.
+The final report records zero duplicate keys and invalid metric rows across the six summaries. Independent bucket checks and validated deterministic assignment control within- and cross-bucket uniqueness. A one-week bounded reconciliation against 2,717,464 pilot groups reported zero count or weekly-flag mismatches. These checks establish processing consistency, not prediction accuracy.
 
-\end{itemize}
+Independent Parquet-footer checks covered the single temperature-summary file and all 416 persistence-summary files. They found 443 and 17,174,568 rows respectively, with no schema mismatches or metadata-read errors. Compressed sizes were approximately 0.04~MiB and 611~MiB. Footer checks validate metadata and schema consistency, rather than every grouping key or metric value; compressed file size does not predict indexed PostgreSQL storage.
+
+\subsection{Relational Reconciliation}
+Completed loading added validation beyond the Parquet-footer checks. Loaders compared every retained source key and value with staging and PostgreSQL data. Double comparisons used absolute and relative tolerances of $10^{-12}$; counts, identifiers, dates, and booleans were exact. All six summaries and both lookups reported zero unresolved key/value mismatches. Independent SQL counts matched all 32 persistence checkpoints and 17,174,568 physical rows. All 63,446 used versioned stop keys and 3,750 used GTFS route keys matched their lookups. Ist-Daten lines were deliberately excluded from the GTFS route join.
+
+These checks establish fidelity of the approved serving projection, not causality, prediction accuracy, or timetable completeness. Supporting arrays intentionally retained in S3 are outside the compact relational comparison. Chapter~\ref{chap:dw} distinguishes whole-table reruns from bucket-level persistence tests.
+
+\subsection{Pilot Findings and Their Scope}
+The temperature pilots verified hot and cold coverage in separate historical weeks. The 13 to 19 July 2026 pilot contained 3,071,686 usable hot events and 5,069,610 normal-temperature events in the pooled scope; 45 comparisons across both scopes passed the minimum-count screen. The 12 to 18 January pilot contained 1,405,254 cold events and 6,818,029 normal-temperature events, with 48 qualifying comparisons and 21 sparse cold-comparison rows. These totals establish comparison coverage, not the direction or size of a temperature association.
+
+The five-week Ist-Daten recurrence pilot, covering 5 January through 8 February 2026, reported 21,898 persistent measured-arrival groups and 22,359 measured-departure groups in the overall weather scope. These are versioned stop/line/hour/day-class groups, not unique stops. Only 130 measured-arrival groups and 129 measured-departure groups supported both normal and adverse comparisons under the strict weekly rules. The limited comparison support constrains weather-specific interpretation. These are pilot results and must not be relabelled as full-period hotspot totals.
+
+\section{Scalability and Reusability}
+Processing scripts separate collection, decoding, reference preparation, event selection, integration, audit, and summary production. Explicit date parameters support bounded reprocessing. Immutable attempts and approved manifests allow outputs to be checked before consumer selection. The persistence continuation reuses the five completed summaries with fingerprint and inventory checks, while processing weeks and final buckets independently. This preserves completed work and reduces the need to repeat the entire analytical calculation after a bounded-stage failure.

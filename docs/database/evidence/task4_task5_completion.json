@@ -1,0 +1,43 @@
+{
+  "date": "2026-12-02",
+  "database": "datavault",
+  "schema": "gold",
+  "serving_row_counts": {
+    "weather_impact": 72,
+    "stop_differences": 39215,
+    "elevation_patterns": 161,
+    "network_hotspots": 78681,
+    "temperature_comparisons": 443,
+    "network_persistence": 17174568,
+    "station_lookup": 630343,
+    "gtfs_route_lookup": 31129
+  },
+  "total_rows_across_serving_outputs": 17954612,
+  "persistence_serving": "group-approved compact view; five supporting arrays remain in S3; all groups/scalar results retained",
+  "rerun_validation": {
+    "first_five_summaries": "full identical live rerun checked",
+    "persistence": "full bucket00 identical live rerun checked; all32 temporary-bucket mechanics tested; same guarded replacement code used for all production buckets",
+    "lookups": "both complete lookup tables live rerun checked"
+  },
+  "reconciliation": "All loaded keys/retained values compared with source by loaders; independent physical persistence count and lookup counts/coverage matched; no unresolved mismatches.",
+  "tableau_access": "Actual tableau_user SSL login and SELECT tests passed; tested lookup modification privileges false; persistence physical tables gated from reader.",
+  "evidence_files": [
+    "small_summary_load_evidence.json",
+    "full_persistence_reconciliation.json",
+    "full_bucket_00_rerun_result.json",
+    "lookup_load_reconciliation.json",
+    "lookup_source_inspection.json",
+    "compact_persistence_capacity_result.json",
+    "bucket_refresh_test_result.json"
+  ],
+  "failure_explanations": "Two initial small-summary timeouts: per-value JDBC transfer too slow; replaced with bulk COPY. Two early persistence failures: reserved JOB_RUN_ID parser conflict; second still ran incorrectly uploaded old code. Corrected runtime argument handling and verified deployed SHA256 before successful runs. Old timeout audit statuses corrected.",
+  "cloudshell_handoff": "CloudShell controller stopped after successful bucket01; Standard Step Functions execution completed buckets02..31 and SUCCEEDED.",
+  "workflow_execution": "arn:aws:states:us-east-1:144911976943:execution:datavault-persistence-sequence:9b4fd44a-df25-4d07-b9b3-1cc63774dde3",
+  "costs": "No final invoice attribution performed; run cost estimates are not final billing. No further paid runs needed for completion.",
+  "repository_status": "Historical evidence captured before the subsequent source publication and readability improvements.",
+  "submission_note": "Production implementation, relevant tests, final reconciliation, source pins and capacity decision evidence are retained. Exploratory tools and redundant interim records are excluded; originals remain in the working archive.",
+  "completion": {
+    "repeatable_load": "Completed for the approved six-summary and two-lookup scope.",
+    "reconciliation": "Counts and retained key/value comparisons recorded; resolved failures explained."
+  }
+}

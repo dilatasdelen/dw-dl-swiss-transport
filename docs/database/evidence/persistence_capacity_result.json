@@ -1,0 +1,447 @@
+{
+  "status": "sample_succeeded_full_layout_not_safe_to_load",
+  "free_storage_observation": {
+    "utc": "2026-12-01T14:07:00+00:00",
+    "allocated_gib": 20,
+    "free_gib": 16.976,
+    "last_3h_minimum_free_gib": 16.952,
+    "autoscaling": "not configured",
+    "basis": "user-supplied RDS/CloudWatch command output"
+  },
+  "full_rows": 17174568,
+  "sample": {
+    "approved_buckets": 32,
+    "files_per_bucket": 2,
+    "max_rows_per_file": 256,
+    "max_rows": 16384,
+    "max_selected_compressed_mib": 192,
+    "method": "Deterministic hash-selected files and hash-ordered rows within each selected file",
+    "permanent_gold_writes": false,
+    "outputs": "Audit record plus logs; temporary table and index sizes, full-data extrapolation, planning margin"
+  },
+  "limitations": [
+    "File-clustered sample; not exact full-dataset size",
+    "Temporary table sizing does not measure WAL",
+    "Budget must include table/index uncertainty, refresh/staging copies, WAL and operating headroom",
+    "No full persistence load or RDS resize authorized by sample preparation"
+  ],
+  "script_sha256": "9e8539b4855f302e7eef49c6f94f8102b3dc732af21488e66c8135d538983563",
+  "sample_result": {
+    "dataset": "network_persistence",
+    "source_rows": 16384,
+    "stage_rows": 16384,
+    "sampling": {
+      "method": "two hash-selected files per bucket, up to 256 hash-ordered rows per file",
+      "bucket_count": 32,
+      "files": [
+        {
+          "path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_00/attempt=d1c1e5b6af35429c903b5259572c46ce/part-00010-564b984d-83f0-486d-b463-30cdfc03fda8-c000.snappy.parquet",
+          "compressed_bytes": 1646377,
+          "bucket_path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_00/attempt=d1c1e5b6af35429c903b5259572c46ce/",
+          "sampled_rows": 256
+        },
+        {
+          "path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_00/attempt=d1c1e5b6af35429c903b5259572c46ce/part-00000-564b984d-83f0-486d-b463-30cdfc03fda8-c000.snappy.parquet",
+          "compressed_bytes": 1628548,
+          "bucket_path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_00/attempt=d1c1e5b6af35429c903b5259572c46ce/",
+          "sampled_rows": 256
+        },
+        {
+          "path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_01/attempt=8f645718e7f7460b8b73f32134565b9a/part-00007-79a6b58d-37f8-402f-a389-adfa4f31b3b1-c000.snappy.parquet",
+          "compressed_bytes": 1619874,
+          "bucket_path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_01/attempt=8f645718e7f7460b8b73f32134565b9a/",
+          "sampled_rows": 256
+        },
+        {
+          "path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_01/attempt=8f645718e7f7460b8b73f32134565b9a/part-00006-79a6b58d-37f8-402f-a389-adfa4f31b3b1-c000.snappy.parquet",
+          "compressed_bytes": 1666373,
+          "bucket_path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_01/attempt=8f645718e7f7460b8b73f32134565b9a/",
+          "sampled_rows": 256
+        },
+        {
+          "path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_02/attempt=5ed7841afe27490da4c2328cbdc01509/part-00010-d5ba4174-53e9-41d6-b05a-c87503968b46-c000.snappy.parquet",
+          "compressed_bytes": 1647802,
+          "bucket_path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_02/attempt=5ed7841afe27490da4c2328cbdc01509/",
+          "sampled_rows": 256
+        },
+        {
+          "path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_02/attempt=5ed7841afe27490da4c2328cbdc01509/part-00012-d5ba4174-53e9-41d6-b05a-c87503968b46-c000.snappy.parquet",
+          "compressed_bytes": 387389,
+          "bucket_path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_02/attempt=5ed7841afe27490da4c2328cbdc01509/",
+          "sampled_rows": 256
+        },
+        {
+          "path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_03/attempt=d9267da054f145fea3dc2ea7d5ae2c97/part-00001-6fd5c3de-3495-45ed-b6fc-7b51077817ec-c000.snappy.parquet",
+          "compressed_bytes": 1650752,
+          "bucket_path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_03/attempt=d9267da054f145fea3dc2ea7d5ae2c97/",
+          "sampled_rows": 256
+        },
+        {
+          "path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_03/attempt=d9267da054f145fea3dc2ea7d5ae2c97/part-00005-6fd5c3de-3495-45ed-b6fc-7b51077817ec-c000.snappy.parquet",
+          "compressed_bytes": 1626109,
+          "bucket_path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_03/attempt=d9267da054f145fea3dc2ea7d5ae2c97/",
+          "sampled_rows": 256
+        },
+        {
+          "path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_04/attempt=4fe2b7a5a0d246ce9f6bc509f2d4d520/part-00000-ed24195d-a4cb-4ceb-aaf1-36b3413b1602-c000.snappy.parquet",
+          "compressed_bytes": 1621790,
+          "bucket_path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_04/attempt=4fe2b7a5a0d246ce9f6bc509f2d4d520/",
+          "sampled_rows": 256
+        },
+        {
+          "path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_04/attempt=4fe2b7a5a0d246ce9f6bc509f2d4d520/part-00005-ed24195d-a4cb-4ceb-aaf1-36b3413b1602-c000.snappy.parquet",
+          "compressed_bytes": 1628563,
+          "bucket_path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_04/attempt=4fe2b7a5a0d246ce9f6bc509f2d4d520/",
+          "sampled_rows": 256
+        },
+        {
+          "path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_05/attempt=93b647f094f743e193142504d5304a4d/part-00001-bb1707bb-816a-4b1d-b064-5a31eac0d749-c000.snappy.parquet",
+          "compressed_bytes": 1645341,
+          "bucket_path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_05/attempt=93b647f094f743e193142504d5304a4d/",
+          "sampled_rows": 256
+        },
+        {
+          "path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_05/attempt=93b647f094f743e193142504d5304a4d/part-00009-bb1707bb-816a-4b1d-b064-5a31eac0d749-c000.snappy.parquet",
+          "compressed_bytes": 1612521,
+          "bucket_path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_05/attempt=93b647f094f743e193142504d5304a4d/",
+          "sampled_rows": 256
+        },
+        {
+          "path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_06/attempt=92f466d4587343eb8dc089ab9f8e7336/part-00008-536cab2a-9f2a-4b43-a2b0-c588e17fed6d-c000.snappy.parquet",
+          "compressed_bytes": 1623147,
+          "bucket_path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_06/attempt=92f466d4587343eb8dc089ab9f8e7336/",
+          "sampled_rows": 256
+        },
+        {
+          "path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_06/attempt=92f466d4587343eb8dc089ab9f8e7336/part-00007-536cab2a-9f2a-4b43-a2b0-c588e17fed6d-c000.snappy.parquet",
+          "compressed_bytes": 1656059,
+          "bucket_path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_06/attempt=92f466d4587343eb8dc089ab9f8e7336/",
+          "sampled_rows": 256
+        },
+        {
+          "path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_07/attempt=8abeba406355491d8c437e9ce9a851f7/part-00000-6d70e778-07f1-4b14-99d6-4076134d8ce8-c000.snappy.parquet",
+          "compressed_bytes": 1627723,
+          "bucket_path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_07/attempt=8abeba406355491d8c437e9ce9a851f7/",
+          "sampled_rows": 256
+        },
+        {
+          "path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_07/attempt=8abeba406355491d8c437e9ce9a851f7/part-00001-6d70e778-07f1-4b14-99d6-4076134d8ce8-c000.snappy.parquet",
+          "compressed_bytes": 1622008,
+          "bucket_path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_07/attempt=8abeba406355491d8c437e9ce9a851f7/",
+          "sampled_rows": 256
+        },
+        {
+          "path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_08/attempt=92582f9f226e4656bb09b8baf3703ad3/part-00003-86e06f87-7d72-40d1-bb14-93809c57a0b1-c000.snappy.parquet",
+          "compressed_bytes": 1670250,
+          "bucket_path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_08/attempt=92582f9f226e4656bb09b8baf3703ad3/",
+          "sampled_rows": 256
+        },
+        {
+          "path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_08/attempt=92582f9f226e4656bb09b8baf3703ad3/part-00000-86e06f87-7d72-40d1-bb14-93809c57a0b1-c000.snappy.parquet",
+          "compressed_bytes": 1661810,
+          "bucket_path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_08/attempt=92582f9f226e4656bb09b8baf3703ad3/",
+          "sampled_rows": 256
+        },
+        {
+          "path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_09/attempt=da32bc6b873f41e087609f02cbfb49fc/part-00009-a0d40f85-ec75-43d0-a9c4-ddbcdf0a239e-c000.snappy.parquet",
+          "compressed_bytes": 1586314,
+          "bucket_path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_09/attempt=da32bc6b873f41e087609f02cbfb49fc/",
+          "sampled_rows": 256
+        },
+        {
+          "path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_09/attempt=da32bc6b873f41e087609f02cbfb49fc/part-00010-a0d40f85-ec75-43d0-a9c4-ddbcdf0a239e-c000.snappy.parquet",
+          "compressed_bytes": 1694810,
+          "bucket_path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_09/attempt=da32bc6b873f41e087609f02cbfb49fc/",
+          "sampled_rows": 256
+        },
+        {
+          "path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_10/attempt=f375e2f3fdf94691810f3d827c9b6dee/part-00009-0cb1fa3e-876d-4b14-936a-5f6161da3b93-c000.snappy.parquet",
+          "compressed_bytes": 1625652,
+          "bucket_path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_10/attempt=f375e2f3fdf94691810f3d827c9b6dee/",
+          "sampled_rows": 256
+        },
+        {
+          "path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_10/attempt=f375e2f3fdf94691810f3d827c9b6dee/part-00004-0cb1fa3e-876d-4b14-936a-5f6161da3b93-c000.snappy.parquet",
+          "compressed_bytes": 1606383,
+          "bucket_path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_10/attempt=f375e2f3fdf94691810f3d827c9b6dee/",
+          "sampled_rows": 256
+        },
+        {
+          "path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_11/attempt=5b3bae41e77e4e5b98a3d17a10879071/part-00005-091cd140-3b4f-4a6a-aa00-4e8217016ae0-c000.snappy.parquet",
+          "compressed_bytes": 1652167,
+          "bucket_path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_11/attempt=5b3bae41e77e4e5b98a3d17a10879071/",
+          "sampled_rows": 256
+        },
+        {
+          "path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_11/attempt=5b3bae41e77e4e5b98a3d17a10879071/part-00004-091cd140-3b4f-4a6a-aa00-4e8217016ae0-c000.snappy.parquet",
+          "compressed_bytes": 1626162,
+          "bucket_path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_11/attempt=5b3bae41e77e4e5b98a3d17a10879071/",
+          "sampled_rows": 256
+        },
+        {
+          "path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_12/attempt=18f217684121443ca705a8667e8cf1c2/part-00010-95673ff7-d21e-40f3-a289-abd441c642e6-c000.snappy.parquet",
+          "compressed_bytes": 1591984,
+          "bucket_path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_12/attempt=18f217684121443ca705a8667e8cf1c2/",
+          "sampled_rows": 256
+        },
+        {
+          "path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_12/attempt=18f217684121443ca705a8667e8cf1c2/part-00007-95673ff7-d21e-40f3-a289-abd441c642e6-c000.snappy.parquet",
+          "compressed_bytes": 1637542,
+          "bucket_path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_12/attempt=18f217684121443ca705a8667e8cf1c2/",
+          "sampled_rows": 256
+        },
+        {
+          "path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_13/attempt=7e74ec3b2ec849a088774d93b2e6a39f/part-00010-d89c126e-4a39-4215-8dda-c7c8f2a96cc5-c000.snappy.parquet",
+          "compressed_bytes": 1606106,
+          "bucket_path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_13/attempt=7e74ec3b2ec849a088774d93b2e6a39f/",
+          "sampled_rows": 256
+        },
+        {
+          "path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_13/attempt=7e74ec3b2ec849a088774d93b2e6a39f/part-00008-d89c126e-4a39-4215-8dda-c7c8f2a96cc5-c000.snappy.parquet",
+          "compressed_bytes": 1626705,
+          "bucket_path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_13/attempt=7e74ec3b2ec849a088774d93b2e6a39f/",
+          "sampled_rows": 256
+        },
+        {
+          "path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_14/attempt=3f3eba36826642d7b6ca516a61bf25ed/part-00006-9fea96bf-6867-4570-9bdd-b352037bc28a-c000.snappy.parquet",
+          "compressed_bytes": 1623112,
+          "bucket_path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_14/attempt=3f3eba36826642d7b6ca516a61bf25ed/",
+          "sampled_rows": 256
+        },
+        {
+          "path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_14/attempt=3f3eba36826642d7b6ca516a61bf25ed/part-00004-9fea96bf-6867-4570-9bdd-b352037bc28a-c000.snappy.parquet",
+          "compressed_bytes": 1626370,
+          "bucket_path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_14/attempt=3f3eba36826642d7b6ca516a61bf25ed/",
+          "sampled_rows": 256
+        },
+        {
+          "path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_15/attempt=d34020cde548468d977450b94537826e/part-00011-9efa8875-e5ad-4e5e-8c1b-f3e45ce32204-c000.snappy.parquet",
+          "compressed_bytes": 1636985,
+          "bucket_path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_15/attempt=d34020cde548468d977450b94537826e/",
+          "sampled_rows": 256
+        },
+        {
+          "path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_15/attempt=d34020cde548468d977450b94537826e/part-00010-9efa8875-e5ad-4e5e-8c1b-f3e45ce32204-c000.snappy.parquet",
+          "compressed_bytes": 1630363,
+          "bucket_path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_15/attempt=d34020cde548468d977450b94537826e/",
+          "sampled_rows": 256
+        },
+        {
+          "path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_16/attempt=b24ca90bf30748c394344f2d35f00b10/part-00005-67e307ff-5446-4b47-b0df-7e6ba106f443-c000.snappy.parquet",
+          "compressed_bytes": 1655981,
+          "bucket_path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_16/attempt=b24ca90bf30748c394344f2d35f00b10/",
+          "sampled_rows": 256
+        },
+        {
+          "path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_16/attempt=b24ca90bf30748c394344f2d35f00b10/part-00002-67e307ff-5446-4b47-b0df-7e6ba106f443-c000.snappy.parquet",
+          "compressed_bytes": 1653203,
+          "bucket_path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_16/attempt=b24ca90bf30748c394344f2d35f00b10/",
+          "sampled_rows": 256
+        },
+        {
+          "path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_17/attempt=217ad41832de482fba9f9c6eeda525b0/part-00011-7f70b7ce-25bd-4b02-b273-b07fc8bbd157-c000.snappy.parquet",
+          "compressed_bytes": 1591719,
+          "bucket_path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_17/attempt=217ad41832de482fba9f9c6eeda525b0/",
+          "sampled_rows": 256
+        },
+        {
+          "path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_17/attempt=217ad41832de482fba9f9c6eeda525b0/part-00001-7f70b7ce-25bd-4b02-b273-b07fc8bbd157-c000.snappy.parquet",
+          "compressed_bytes": 1645773,
+          "bucket_path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_17/attempt=217ad41832de482fba9f9c6eeda525b0/",
+          "sampled_rows": 256
+        },
+        {
+          "path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_18/attempt=849cf75fe605488599138d466d058cf7/part-00012-183c37db-1e0b-4cc0-b692-80b18f65b9ab-c000.snappy.parquet",
+          "compressed_bytes": 512234,
+          "bucket_path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_18/attempt=849cf75fe605488599138d466d058cf7/",
+          "sampled_rows": 256
+        },
+        {
+          "path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_18/attempt=849cf75fe605488599138d466d058cf7/part-00007-183c37db-1e0b-4cc0-b692-80b18f65b9ab-c000.snappy.parquet",
+          "compressed_bytes": 1660673,
+          "bucket_path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_18/attempt=849cf75fe605488599138d466d058cf7/",
+          "sampled_rows": 256
+        },
+        {
+          "path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_19/attempt=74679f5ab19a4105a24ad83098187cbc/part-00012-626697fe-1a10-4a7c-bb05-b9a50f4b851d-c000.snappy.parquet",
+          "compressed_bytes": 335553,
+          "bucket_path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_19/attempt=74679f5ab19a4105a24ad83098187cbc/",
+          "sampled_rows": 256
+        },
+        {
+          "path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_19/attempt=74679f5ab19a4105a24ad83098187cbc/part-00006-626697fe-1a10-4a7c-bb05-b9a50f4b851d-c000.snappy.parquet",
+          "compressed_bytes": 1669729,
+          "bucket_path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_19/attempt=74679f5ab19a4105a24ad83098187cbc/",
+          "sampled_rows": 256
+        },
+        {
+          "path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_20/attempt=d311f7019a6f41ef83c764d34c945e6a/part-00002-0f21f762-f9b4-4386-8516-83d3f9dbee7e-c000.snappy.parquet",
+          "compressed_bytes": 1622930,
+          "bucket_path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_20/attempt=d311f7019a6f41ef83c764d34c945e6a/",
+          "sampled_rows": 256
+        },
+        {
+          "path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_20/attempt=d311f7019a6f41ef83c764d34c945e6a/part-00009-0f21f762-f9b4-4386-8516-83d3f9dbee7e-c000.snappy.parquet",
+          "compressed_bytes": 1669356,
+          "bucket_path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_20/attempt=d311f7019a6f41ef83c764d34c945e6a/",
+          "sampled_rows": 256
+        },
+        {
+          "path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_21/attempt=2db9467bb31f4404bf5e7e6fa51e1c04/part-00008-54ca4675-efca-4073-a06a-885647276fea-c000.snappy.parquet",
+          "compressed_bytes": 1624078,
+          "bucket_path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_21/attempt=2db9467bb31f4404bf5e7e6fa51e1c04/",
+          "sampled_rows": 256
+        },
+        {
+          "path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_21/attempt=2db9467bb31f4404bf5e7e6fa51e1c04/part-00011-54ca4675-efca-4073-a06a-885647276fea-c000.snappy.parquet",
+          "compressed_bytes": 1608845,
+          "bucket_path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_21/attempt=2db9467bb31f4404bf5e7e6fa51e1c04/",
+          "sampled_rows": 256
+        },
+        {
+          "path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_22/attempt=a3ea101dcee741d0be2c6be17f76350a/part-00006-239fe554-0d1c-4e10-a428-a2910a575b7f-c000.snappy.parquet",
+          "compressed_bytes": 1687649,
+          "bucket_path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_22/attempt=a3ea101dcee741d0be2c6be17f76350a/",
+          "sampled_rows": 256
+        },
+        {
+          "path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_22/attempt=a3ea101dcee741d0be2c6be17f76350a/part-00011-239fe554-0d1c-4e10-a428-a2910a575b7f-c000.snappy.parquet",
+          "compressed_bytes": 1676830,
+          "bucket_path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_22/attempt=a3ea101dcee741d0be2c6be17f76350a/",
+          "sampled_rows": 256
+        },
+        {
+          "path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_23/attempt=6aef741ad6b84443b17d16b4df890812/part-00006-3f4fc22c-b115-4d9a-a615-d1442b3f71ce-c000.snappy.parquet",
+          "compressed_bytes": 1653171,
+          "bucket_path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_23/attempt=6aef741ad6b84443b17d16b4df890812/",
+          "sampled_rows": 256
+        },
+        {
+          "path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_23/attempt=6aef741ad6b84443b17d16b4df890812/part-00001-3f4fc22c-b115-4d9a-a615-d1442b3f71ce-c000.snappy.parquet",
+          "compressed_bytes": 1669724,
+          "bucket_path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_23/attempt=6aef741ad6b84443b17d16b4df890812/",
+          "sampled_rows": 256
+        },
+        {
+          "path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_24/attempt=c021135f032a4c108c2c5ccfb39f0d11/part-00006-5d30468d-8fb2-4053-9e11-a61bdd94f99c-c000.snappy.parquet",
+          "compressed_bytes": 1634793,
+          "bucket_path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_24/attempt=c021135f032a4c108c2c5ccfb39f0d11/",
+          "sampled_rows": 256
+        },
+        {
+          "path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_24/attempt=c021135f032a4c108c2c5ccfb39f0d11/part-00009-5d30468d-8fb2-4053-9e11-a61bdd94f99c-c000.snappy.parquet",
+          "compressed_bytes": 1585056,
+          "bucket_path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_24/attempt=c021135f032a4c108c2c5ccfb39f0d11/",
+          "sampled_rows": 256
+        },
+        {
+          "path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_25/attempt=2c53d619690245c1bbb4238203dff930/part-00000-f69deaa2-b50b-4aba-b493-9c336eb7c877-c000.snappy.parquet",
+          "compressed_bytes": 1680971,
+          "bucket_path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_25/attempt=2c53d619690245c1bbb4238203dff930/",
+          "sampled_rows": 256
+        },
+        {
+          "path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_25/attempt=2c53d619690245c1bbb4238203dff930/part-00005-f69deaa2-b50b-4aba-b493-9c336eb7c877-c000.snappy.parquet",
+          "compressed_bytes": 1631772,
+          "bucket_path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_25/attempt=2c53d619690245c1bbb4238203dff930/",
+          "sampled_rows": 256
+        },
+        {
+          "path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_26/attempt=b8637d5fff824034802dce75dda46fde/part-00006-c3168e84-ea94-48e9-9d6d-629d50cb800e-c000.snappy.parquet",
+          "compressed_bytes": 1596389,
+          "bucket_path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_26/attempt=b8637d5fff824034802dce75dda46fde/",
+          "sampled_rows": 256
+        },
+        {
+          "path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_26/attempt=b8637d5fff824034802dce75dda46fde/part-00012-c3168e84-ea94-48e9-9d6d-629d50cb800e-c000.snappy.parquet",
+          "compressed_bytes": 515830,
+          "bucket_path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_26/attempt=b8637d5fff824034802dce75dda46fde/",
+          "sampled_rows": 256
+        },
+        {
+          "path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_27/attempt=c848cbf2cbec4d64b134e0bb1aad98c2/part-00011-f9a9e3c9-2ee7-453d-9226-29af520304f8-c000.snappy.parquet",
+          "compressed_bytes": 1610061,
+          "bucket_path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_27/attempt=c848cbf2cbec4d64b134e0bb1aad98c2/",
+          "sampled_rows": 256
+        },
+        {
+          "path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_27/attempt=c848cbf2cbec4d64b134e0bb1aad98c2/part-00007-f9a9e3c9-2ee7-453d-9226-29af520304f8-c000.snappy.parquet",
+          "compressed_bytes": 1693859,
+          "bucket_path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_27/attempt=c848cbf2cbec4d64b134e0bb1aad98c2/",
+          "sampled_rows": 256
+        },
+        {
+          "path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_28/attempt=5082c0de962f4b4e9a0e28d204a18f9f/part-00004-7d635957-8dbd-4a7a-adf6-7370eaee2a10-c000.snappy.parquet",
+          "compressed_bytes": 1598279,
+          "bucket_path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_28/attempt=5082c0de962f4b4e9a0e28d204a18f9f/",
+          "sampled_rows": 256
+        },
+        {
+          "path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_28/attempt=5082c0de962f4b4e9a0e28d204a18f9f/part-00005-7d635957-8dbd-4a7a-adf6-7370eaee2a10-c000.snappy.parquet",
+          "compressed_bytes": 1665672,
+          "bucket_path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_28/attempt=5082c0de962f4b4e9a0e28d204a18f9f/",
+          "sampled_rows": 256
+        },
+        {
+          "path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_29/attempt=4e39b4de28ef4a58a609e8c0fb48f8a7/part-00001-5d88aaa5-5d90-400b-8832-d00056d2c10d-c000.snappy.parquet",
+          "compressed_bytes": 1689155,
+          "bucket_path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_29/attempt=4e39b4de28ef4a58a609e8c0fb48f8a7/",
+          "sampled_rows": 256
+        },
+        {
+          "path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_29/attempt=4e39b4de28ef4a58a609e8c0fb48f8a7/part-00008-5d88aaa5-5d90-400b-8832-d00056d2c10d-c000.snappy.parquet",
+          "compressed_bytes": 1634034,
+          "bucket_path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_29/attempt=4e39b4de28ef4a58a609e8c0fb48f8a7/",
+          "sampled_rows": 256
+        },
+        {
+          "path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_30/attempt=273b11f7e8574b26bf5c4dcafed8afe6/part-00006-45236970-609d-47c1-a7e8-b563a5cf806c-c000.snappy.parquet",
+          "compressed_bytes": 1631248,
+          "bucket_path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_30/attempt=273b11f7e8574b26bf5c4dcafed8afe6/",
+          "sampled_rows": 256
+        },
+        {
+          "path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_30/attempt=273b11f7e8574b26bf5c4dcafed8afe6/part-00010-45236970-609d-47c1-a7e8-b563a5cf806c-c000.snappy.parquet",
+          "compressed_bytes": 1628743,
+          "bucket_path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_30/attempt=273b11f7e8574b26bf5c4dcafed8afe6/",
+          "sampled_rows": 256
+        },
+        {
+          "path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_31/attempt=67f314a67d6941c4b58a5f59ecc2c82a/part-00007-5bbe2cdf-7fa6-4684-abfb-3b2e50d86adc-c000.snappy.parquet",
+          "compressed_bytes": 1603514,
+          "bucket_path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_31/attempt=67f314a67d6941c4b58a5f59ecc2c82a/",
+          "sampled_rows": 256
+        },
+        {
+          "path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_31/attempt=67f314a67d6941c4b58a5f59ecc2c82a/part-00008-5bbe2cdf-7fa6-4684-abfb-3b2e50d86adc-c000.snappy.parquet",
+          "compressed_bytes": 1605792,
+          "bucket_path": "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_31/attempt=67f314a67d6941c4b58a5f59ecc2c82a/",
+          "sampled_rows": 256
+        }
+      ],
+      "selected_compressed_bytes": 99955707,
+      "limitations": "File-clustered sample, not a full-row census; estimates do not measure WAL or operational headroom."
+    },
+    "key_value_mismatches": 0,
+    "storage": {
+      "table_including_toast_bytes": 13967360,
+      "indexes_bytes": 3514368,
+      "total_bytes": 17481728,
+      "sample_rows": 16384,
+      "approved_full_rows": 17174568,
+      "bytes_per_sample_row": 1067.0,
+      "estimated_full_gib": 17.066732101142406,
+      "estimated_full_with_50_percent_margin_gib": 25.60009815171361,
+      "note": "Planning estimate only. Sample has clustered-file bias and small-table overhead; temp sampling does not measure WAL or staging needs."
+    },
+    "seconds": 100.11
+  },
+  "audit_result": {
+    "run_id": "ec6e2eab7e3f40e09e4ecb5f5a3555b6",
+    "status": "succeeded",
+    "dry_run": true
+  },
+  "glue_run_id": "jr_d1d1f2beac8d73310f3cebe0f30d60032ba545265ca265a2811d7fe3486a578b",
+  "glue_seconds": 165,
+  "decision": "Do not start full persistence load in existing layout. Sample estimate ~17.07 GiB exceeds last observed free ~16.98 GiB even before staging/WAL/headroom. Team decision needed on serving layout/scope or capacity."
+}

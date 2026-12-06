@@ -4,13 +4,13 @@ Data lake and warehouse pipeline analyzing weather, elevation, and public transp
 
 ## Project status
 
-Updated November 19, 2026.
+Updated December 2, 2026.
 
-- Bronze ingestion and Silver preparation are complete for the collected inputs.
-- Gold event-level processing and coverage validation are complete.
-- The audit verified 364 historical service dates and 371 dates overall.
-- October 19, 2026 is the known missing upstream Ist-Daten date.
-- Gold research summaries for KAN-38 are the next stage.
+- The approved Gold snapshot contains **449,817,630 source-specific arrival/departure events** across 381 selected service dates, including 364 historical dates. October 19, 2026 is the known missing upstream Ist-Daten date.
+- Six Gold summaries and two versioned lookup tables are loaded into PostgreSQL and reconciled against the approved sources.
+- Five smaller summaries and both lookups passed full live reruns without duplicate rows. Persistence passed a full bucket-00 rerun and temporary 32-bucket recovery/rerun tests; a second complete production refresh was not run.
+- Tableau account access and read-only permissions are verified. Dashboard construction and interpretation remain separate work.
+- The LaTeX report records the implemented process, final counts, storage decisions and validation limits. It remains a draft, including outstanding author declarations and visualization work.
 
 ## AWS deployment
 
@@ -161,13 +161,13 @@ processing reads relevant ERA5 windows.
 Each attempt writes to a separate run folder. Consumers must select one
 approved output per date to avoid counting reruns twice.
 
-## Gold validation and KAN-38 handoff
+## Earlier Gold validation and analysis handoff
 
 Script `src/processing/audit_stop_event_analysis.py` checks successful
 reports, required source coverage, duplicate-check results, and nonempty
 Parquet presence. It relies on each processing run's row-level validation.
 
-The completed audit verified:
+The earlier November 19 handoff audit verified (superseded in scope by the final snapshot above):
 
 - 364 historical dates from November 9, 2025 through November 8, 2026.
 - 371 dates overall, including November 9–15, 2026.
@@ -180,7 +180,7 @@ The handoff files are stored together under:
 s3://datavault-v2/quality/stop_event_analysis_audit/run_id=e85ad74b72a34f148645542a73dd8cfe/
 ```
 
-- `input_manifest.json` lists the approved event output paths for KAN-38.
+- `input_manifest.json` lists the approved event output paths for downstream analysis.
 - `report.json` contains validation results, match rates, and coverage notes.
 
 Use the manifest's exact paths when reading Gold.
@@ -194,9 +194,55 @@ Use the manifest's exact paths when reading Gold.
 - Weather row matches can contain missing individual measurements.
 - Historical events retain the reference versions assigned during Silver preparation.
 
-KAN-38 will produce weather-impact, stop-difference, elevation-pattern,
-and network-hotspot summaries. These must retain source distinctions,
-Ist-Daten status, date ranges, and observation counts.
+The completed analysis adds weather-impact, stop-difference, elevation-pattern, network-hotspot, temperature-comparison and weekly persistence summaries. These retain source distinctions, timing status, observation support and date coverage. Summary rows are groups produced by the Gold rules, not a new sample selected during database loading.
+
+## Completed PostgreSQL serving layer
+
+RDS PostgreSQL 18.3 serves database `datavault`, schema `gold`, within the existing fixed **20 GiB** allocation. Full event data and weekly supporting evidence remain in S3; Tableau can use summaries and versioned lookups without repeatedly scanning full events.
+
+| Serving relation | Verified rows |
+| --- | ---: |
+| `weather_impact` | 72 |
+| `stop_differences` | 39,215 |
+| `elevation_patterns` | 161 |
+| `network_hotspots` | 78,681 |
+| `temperature_comparisons` | 443 |
+| `network_persistence` | 17,174,568 |
+| `station_lookup` | 630,343 |
+| `gtfs_route_lookup` | 31,129 |
+
+The group approved retaining every persistence group and scalar result while leaving five date/week and weather metadata arrays in S3. Measured persistence table/index storage was 9,698 MB; the database measured 10,155 MB after lookup reruns. These are PostgreSQL allocations, not RDS free-disk measurements.
+
+Persistence loads one of 32 buckets at a time through staging, verification and transactional replacement. Step Functions runs the sequence independently of CloudShell. The serving view was published only after all 32 buckets and 17,174,568 rows matched. Refresh is atomic per bucket, not across the entire dataset; coordinate Tableau extracts during refresh.
+
+Source/stage comparisons reported zero retained key/value mismatches. Independent physical counts also matched. All 63,446 used versioned stop keys and 3,750 GTFS route keys matched lookups. Join using feed version plus native identifier; DIDOK alone is not unique, and Ist-Daten line codes have no approved GTFS route crosswalk.
+
+See [database implementation, setup order and evidence](docs/database/README.md) for the detailed runbook and test limits. Setup SQL is guarded migration code, not a script to rerun blindly over a populated database.
+
+## Repository files and their roles
+
+| File or directory | Role |
+| --- | --- |
+| `src/ingestion/` | Source collectors and archive ingestion |
+| `src/processing/` | Bronze/Silver preparation, Gold events and research summaries |
+| `src/processing/database/glue_load_small_summaries_v2.py` | Stage, reconcile and publish the five smaller summaries |
+| `src/processing/database/glue_load_persistence_bucket_v2.py` | Verify and replace one compact persistence bucket |
+| `src/processing/database/glue_load_reference_lookups.py` | Load pinned station and GTFS route reference versions |
+| `src/orchestration/database_stepfunctions/` | Workflow definition, restricted IAM policies, deployment utility and offline simulations |
+| `sql/gold_postgresql.sql` | Original Gold receiver definitions |
+| `sql/database/` | Roles, audit tables, compact persistence migration, lookups and verified publication |
+| `docs/database/README.md` | Database architecture, setup sequence, permissions and repeatability notes |
+| `docs/database/evidence/` | Small JSON records of counts, provenance, timings, capacity tests and reconciliation; not the datasets |
+| `docs/database/DEVELOPMENT.md` | Execution flow, transaction boundaries, recovery and release procedure |
+| `.github/workflows/database-checks.yml` | Scoped offline formatting, loader tests and workflow simulations |
+| `requirements-database-dev.txt` | Pinned local formatter; separate from Glue runtime dependencies |
+| `tests/database/` | Offline loader checks; workflow simulations live with orchestration |
+| `latex/main.tex`, `latex/StyleAndSettings.sty` | Report entry point and formatting/navigation settings |
+| `latex/chapters/`, `latex/chapters/references.bib` | Report content and bibliography |
+| `latex/Report_Preview.pdf` | Generated report preview for review |
+| `experiments/` | Earlier exploratory work, distinct from the production database loaders |
+
+Raw/downloaded data belong in S3 or ignored local storage, not in Git. Root `collect_gtfs_rt*.zip` files are generated Lambda code/dependency bundles, not GTFS datasets; these and `lambda_build/` are excluded from commits. Rebuild deployment bundles from source when needed. Local presence does not mean a file is tracked or included in the submission.
 
 ## Main scripts
 
@@ -216,6 +262,9 @@ Ist-Daten status, date ranges, and observation counts.
 | Weather Silver processing | `src/processing/glue_open_meteo_weather.py` |
 | Gold event processing | `src/processing/glue_stop_event_analysis.py` |
 | Gold audit | `src/processing/audit_stop_event_analysis.py` |
+| Integrated Gold summaries | `src/processing/glue_gold_analysis_integrated.py` |
+| Temperature comparisons | `src/processing/glue_gold_analysis_temperature.py` |
+| Weekly persistence | `src/processing/glue_gold_persistence_batched.py` |
 
 ## Setup and deployment notes
 

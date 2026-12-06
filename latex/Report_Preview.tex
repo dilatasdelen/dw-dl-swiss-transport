@@ -2,7 +2,7 @@
 % and modified for the Global Health Engineering chair of ETH Zurich
 
 \documentclass[
-    12pt,
+    11pt,
     a4paper,
     oneside  % single-sided layout to avoid blank pages and fancyhdr warnings
 ]{report}
@@ -11,11 +11,18 @@
 \usepackage{helvet}
 \renewcommand{\familydefault}{\sfdefault}
 
+\usepackage{titlesec}
+\titleclass{\chapter}{straight} % configure before hyperref creates anchors
 \usepackage{StyleAndSettings}
+\usepackage{xurl} % allow long identifiers and reference URLs to wrap
 \usepackage{tabularx}
 \usepackage{booktabs} % optional but recommended
 \usepackage{array}
 \usepackage{enumitem}
+\usepackage{ragged2e}
+\linespread{1.02}
+\setlength{\parskip}{3pt}
+\AtBeginDocument{\justifying}
 
 
 \begin{document}
@@ -29,7 +36,9 @@
 
 % Title page
 \clearpage
+\hypersetup{pageanchor=false}
 \input{./chapters/title.tex}
+\hypersetup{pageanchor=true}
 
 % Optional: acknowledgements
 % \input{./chapters/acknowledgements.tex}
@@ -37,15 +46,29 @@
 % TOC and lists
 \clearpage
 \pagestyle{plain}
+\setcounter{tocdepth}{2}
+\begingroup
+\footnotesize
+\setlength{\baselineskip}{10pt}
+\setlength{\parskip}{0pt}
+\makeatletter
+\renewcommand{\l@chapter}[2]{\addpenalty{-\@highpenalty}\vskip 2pt\@dottedtocline{0}{0pt}{1.5em}{\bfseries #1}{\bfseries #2}}
+\renewcommand{\l@section}{\@dottedtocline{1}{1.5em}{2.3em}}
+\renewcommand{\l@subsection}{\@dottedtocline{2}{3.8em}{3.2em}}
+\makeatother
 \tableofcontents
+\endgroup
 
-\listoftables
+% Both short lists share a page; the chapter style is already continuous.
+\clearpage
+\phantomsection
 \addcontentsline{toc}{chapter}{List of Tables}
+\listoftables
+\bigskip
 \phantomsection
-
-\listoffigures
 \addcontentsline{toc}{chapter}{List of Figures}
-\phantomsection
+\listoffigures
+\markboth{Tables and Figures}{Tables and Figures}
 
 % Optional: abstract
 % \clearpage
@@ -59,6 +82,8 @@
 \pagenumbering{arabic}
 \pagestyle{plain}
 
+\titlespacing*{\chapter}{0pt}{20pt}{12pt}
+
 \input{./chapters/01_introduction.tex}
 \input{./chapters/02_datalake.tex}
 \input{./chapters/03_data-ingestion.tex}
@@ -67,6 +92,8 @@
 \input{./chapters/06_datawarehouse.tex}
 \input{./chapters/07_datavisualization.tex}
 \input{./chapters/08_conclusions.tex}
+
+
 
 %%%%%%%%%%%%%%%%%%
 %% Bibliography %%
@@ -77,6 +104,7 @@
 \addcontentsline{toc}{chapter}{Bibliography}
 \pagestyle{plain}
 \begin{singlespace}
+\nocite{*}
 \printbibliography
 \end{singlespace}
 
@@ -84,6 +112,10 @@
 %% Appendix %%
 %%%%%%%%%%%%%
 
+
+
+
+\clearpage
 \appendix
 \input{./chapters/09_appendix_A.tex}
 

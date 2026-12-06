@@ -1,0 +1,129 @@
+{
+  "report": "s3://datavault-v2/quality/gold_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/attempts/f7491ee1db0043599109434240e49b58/report.json",
+  "status": "planned_not_loaded",
+  "outputs": {
+    "weather_impact": {
+      "duplicate_keys": 0,
+      "group_key": [
+        "source_type",
+        "status_group",
+        "delay_meaning",
+        "event_type",
+        "grouping",
+        "weather_group"
+      ],
+      "invalid_metric_rows": 0,
+      "path": "s3://datavault-v2/gold/analysis_integration/run_id=snapshot-42bd74a5d1b941a6b50ae364/weather_impact/attempt=3936d69c577a4e61ae45fc16a7de23c1/",
+      "research_question": "RQ1: How do delays differ between normal and adverse weather?",
+      "rows": 72
+    },
+    "stop_differences": {
+      "duplicate_keys": 0,
+      "group_key": [
+        "source_type",
+        "status_group",
+        "delay_meaning",
+        "event_type",
+        "station_id",
+        "canton",
+        "elevation_group"
+      ],
+      "invalid_metric_rows": 0,
+      "path": "s3://datavault-v2/gold/analysis_integration/run_id=snapshot-42bd74a5d1b941a6b50ae364/stop_differences/attempt=3c77745fc5f5498595222a071b79e7e4/",
+      "research_question": "RQ2: Which stops show the largest weather-related differences?",
+      "rows": 39215
+    },
+    "elevation_patterns": {
+      "duplicate_keys": 0,
+      "group_key": [
+        "source_type",
+        "status_group",
+        "delay_meaning",
+        "event_type",
+        "elevation_group",
+        "weather_category"
+      ],
+      "invalid_metric_rows": 0,
+      "path": "s3://datavault-v2/gold/analysis_integration/run_id=snapshot-42bd74a5d1b941a6b50ae364/elevation_patterns/attempt=350838bf7e5c4f34b1ee02ed22b54d6f/",
+      "research_question": "Legacy elevation/weather categories; hot/cold contrasts are in temperature_comparisons",
+      "rows": 161
+    },
+    "network_hotspots": {
+      "duplicate_keys": 0,
+      "group_key": [
+        "source_type",
+        "status_group",
+        "delay_meaning",
+        "event_type",
+        "dimension",
+        "dimension_value"
+      ],
+      "invalid_metric_rows": 0,
+      "path": "s3://datavault-v2/gold/analysis_integration/run_id=snapshot-42bd74a5d1b941a6b50ae364/network_hotspots/attempt=586462e588574b75ad82569ef9c6e620/",
+      "research_question": "Descriptive stop/line/hour/weekday delay rankings; persistence is in network_persistence",
+      "rows": 78681
+    },
+    "temperature_comparisons": {
+      "duplicate_keys": 0,
+      "group_key": [
+        "source_type",
+        "status_group",
+        "delay_meaning",
+        "event_type",
+        "elevation_group",
+        "comparison_scope",
+        "concurrent_weather",
+        "temperature_band"
+      ],
+      "invalid_metric_rows": 0,
+      "path": "s3://datavault-v2/gold/analysis_integration/run_id=snapshot-42bd74a5d1b941a6b50ae364/temperature_comparisons/attempt=d931e8cd897146a3bd035f4821c4c740/",
+      "research_question": "RQ3: Hot/cold minus normal temperature within elevation and concurrent-weather groups",
+      "rows": 443
+    },
+    "network_persistence": {
+      "paths": [
+        "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_00/attempt=d1c1e5b6af35429c903b5259572c46ce/",
+        "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_01/attempt=8f645718e7f7460b8b73f32134565b9a/",
+        "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_02/attempt=5ed7841afe27490da4c2328cbdc01509/",
+        "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_03/attempt=d9267da054f145fea3dc2ea7d5ae2c97/",
+        "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_04/attempt=4fe2b7a5a0d246ce9f6bc509f2d4d520/",
+        "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_05/attempt=93b647f094f743e193142504d5304a4d/",
+        "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_06/attempt=92f466d4587343eb8dc089ab9f8e7336/",
+        "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_07/attempt=8abeba406355491d8c437e9ce9a851f7/",
+        "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_08/attempt=92582f9f226e4656bb09b8baf3703ad3/",
+        "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_09/attempt=da32bc6b873f41e087609f02cbfb49fc/",
+        "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_10/attempt=f375e2f3fdf94691810f3d827c9b6dee/",
+        "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_11/attempt=5b3bae41e77e4e5b98a3d17a10879071/",
+        "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_12/attempt=18f217684121443ca705a8667e8cf1c2/",
+        "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_13/attempt=7e74ec3b2ec849a088774d93b2e6a39f/",
+        "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_14/attempt=3f3eba36826642d7b6ca516a61bf25ed/",
+        "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_15/attempt=d34020cde548468d977450b94537826e/",
+        "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_16/attempt=b24ca90bf30748c394344f2d35f00b10/",
+        "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_17/attempt=217ad41832de482fba9f9c6eeda525b0/",
+        "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_18/attempt=849cf75fe605488599138d466d058cf7/",
+        "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_19/attempt=74679f5ab19a4105a24ad83098187cbc/",
+        "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_20/attempt=d311f7019a6f41ef83c764d34c945e6a/",
+        "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_21/attempt=2db9467bb31f4404bf5e7e6fa51e1c04/",
+        "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_22/attempt=a3ea101dcee741d0be2c6be17f76350a/",
+        "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_23/attempt=6aef741ad6b84443b17d16b4df890812/",
+        "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_24/attempt=c021135f032a4c108c2c5ccfb39f0d11/",
+        "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_25/attempt=2c53d619690245c1bbb4238203dff930/",
+        "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_26/attempt=b8637d5fff824034802dce75dda46fde/",
+        "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_27/attempt=c848cbf2cbec4d64b134e0bb1aad98c2/",
+        "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_28/attempt=5082c0de962f4b4e9a0e28d204a18f9f/",
+        "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_29/attempt=4e39b4de28ef4a58a609e8c0fb48f8a7/",
+        "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_30/attempt=273b11f7e8574b26bf5c4dcafed8afe6/",
+        "s3://datavault-v2/gold/analysis_persistence_batched/run_id=bounded-317c2b7f48512c6f29ee8424/bucket_31/attempt=67f314a67d6941c4b58a5f59ecc2c82a/"
+      ],
+      "rows": 17174568,
+      "duplicate_keys": 0,
+      "invalid_metric_rows": 0
+    }
+  },
+  "excluded": [
+    "stop_event_analysis",
+    "network_persistence_weekly"
+  ],
+  "persistence_capacity_check_required": true,
+  "lookups": "pending approved source paths and versioned keys"
+}

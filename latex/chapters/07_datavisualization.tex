@@ -1,29 +1,14 @@
-% !TEX root = ../main.tex
-\cleardoublepage%
-\chapter{\label{chap:dv}Data Visualization}%
+\chapter{Data Visualization}\label{chap:dv}
+\section{Visualization Purpose}
+The serving layer supports the planner, operator, and commuter questions in Chapter~\ref{chap:intro}. The actual Tableau account read the published persistence view and both lookups without modification privileges. These checks establish database availability and access control, not a completed Tableau workbook or usability evaluation.
 
+\section{Theoretical Model}
+Visuals should retain source, timing status, delay meaning, arrival/departure, usable counts, and coverage. Missing weather, sparse comparisons, and NULL persistence classifications should be displayed explicitly. Overlapping overall/weather scopes and pooled/stratified temperature scopes must not be summed. Medians and percentiles should be shown at their computed grain rather than averaged into a supposedly pooled percentile. Comparisons remain descriptive, not causal.
 
-\section{\label{sec:dv_purpose}Visualization Purpose}
+\section{Data Warehouse Visualization}
+Extracts from the five smaller summaries support chart/filter development. Persistence still has 17.17 million rows after column compaction; any extract should use an explicit analytical selection and be assessed for performance. Its complete compact view remains available in PostgreSQL. Detailed event investigations use targeted S3/Athena queries.
 
-\begin{itemize}
-    \item What problem are you solving?
-\item Who is the target audience?
-\item What decisions should the visualization help with?
-\end{itemize}
+Stop and GTFS route labels require version-aware joins. Reference rows outside the study do not expand the approved event population. DIDOK is nonunique across platforms/versions and must not multiply station-summary measures. Native Ist-Daten lines retain their own codes without a guessed GTFS label.
 
-\section{\label{sec:dv_model}Theoretical Model}
-
-Describe the theoretical framework for the implementation of visualizations.
-
-%\section{\label{sec:dv_dlv}Data Lake Visualization}
-
-%Present visualizations, based on the theoretical framework, how the data lake answers the business/research questions proposed in section \ref{sec:intro_brquestions}.
-
-\section{\label{sec:dv_dl}Data Warehouse Visualization}
-
- Present visualizations, based on the theoretical framework, how the data warehouse answers the business intelligence questions proposed in section \ref{sec:intro_biquestions}.
-
-\section{\label{sec:dv_bq}Answer to Business Questions}
-
-Provide answers to your proposed business questions using visualizations.
-
+\section{Answer to Business Questions}
+The outputs support weather contrasts (RQ1), station contrasts (RQ2), temperature/elevation comparisons (RQ3), and descriptive severity and weekly recurrence (RQ4). Final chart-based conclusions about the most affected bands, stops, or routes must come from reviewed result selections. Load counts alone do not establish those rankings or a weather effect.

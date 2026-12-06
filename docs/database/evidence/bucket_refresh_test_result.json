@@ -1,0 +1,26 @@
+{
+  "basis": "User-supplied AWS status and final log excerpt",
+  "glue_run_id": "jr_c499b909dbd80f421e152d1946a8dc7401cf49b7efbcc92db687fb79754e4f6b",
+  "audit_run_id": "d69ba3f1c2e046428266b605ad318d81",
+  "status": "SUCCEEDED",
+  "glue_seconds": 146,
+  "sample_rows": 16384,
+  "buckets": 32,
+  "key_value_mismatches": 0,
+  "identical_rerun_passed": true,
+  "duplicate_prevention_passed": true,
+  "rollback_restores_original_bucket": true,
+  "restart_passed": true,
+  "storage": {
+    "sample_target_tables_bytes": 11485184,
+    "maximum_single_stage_bytes": 442368,
+    "peak_visible_relation_bytes": 11927552,
+    "estimated_peak_including_pretruncate_retained_files_bytes": 12738560
+  },
+  "limits": [
+    "Temporary tables do not measure production WAL",
+    "Full-data runtime and storage remain unverified",
+    "Publication is atomic per bucket, not across all buckets"
+  ],
+  "group_approval": "User confirmed group approved compact layout and bucket-by-bucket approach."
+}

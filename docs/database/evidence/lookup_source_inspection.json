@@ -1,0 +1,472 @@
+{
+  "status": "inspection_only_not_loaded",
+  "versions": [
+    "20261104",
+    "20261107",
+    "20261111",
+    "20261114",
+    "20261118",
+    "20261121"
+  ],
+  "station_key": [
+    "reference_feed_version",
+    "stop_id"
+  ],
+  "route_key": [
+    "reference_feed_version",
+    "route_id"
+  ],
+  "join_warning": "stop_differences.station_id is DIDOK, not raw stop_id; versioned stop rows are not a unique unversioned DIDOK lookup. Ist-Daten line_id is not a GTFS route_id.",
+  "stations": {
+    "20261104": {
+      "source": {
+        "bucket": "datavault-v2",
+        "key": "silver/reference/gtfs_static_stops/feed_version=20261104/part-00000.parquet",
+        "etag": "\"ca4e5df5e1441e0c6c3b93d26ff306bb\"",
+        "bytes": 3720757,
+        "version_id": null,
+        "last_modified": "2026-11-07T11:27:44+00:00",
+        "sha256": "c7bec04693cdf9a608781dc75e33d25901964745dcaa78ade4161f1681d214e4"
+      },
+      "rows": 105021,
+      "schema": "feed_version: string\nstop_id: string\nstop_name: string\ndidok: string\nstop_lat: double\nstop_lon: double\nstudy_canton_code: string\ncanton_join_status: string\nin_study_area: bool\nboundary_release: string\nboundary_crs: string\nlocation_type: string\nparent_station: string\ncanton_number: int64\ncanton_name: string\ncanton_candidate_count: int64\nboundary_layer: string\ncanton_joined_at_utc: string",
+      "missing_keys": 0,
+      "duplicate_keys": 0,
+      "wrong_feed_version": 0,
+      "distinct_didok": 35556,
+      "samples": [
+        {
+          "feed_version": "20261104",
+          "stop_id": "5457076",
+          "stop_name": "Praha hl. n.",
+          "didok": "5457076"
+        },
+        {
+          "feed_version": "20261104",
+          "stop_id": "7104307",
+          "stop_name": "Figueras Vilafant",
+          "didok": "7104307"
+        }
+      ],
+      "passed": true
+    },
+    "20261107": {
+      "source": {
+        "bucket": "datavault-v2",
+        "key": "silver/reference/gtfs_static_stops/feed_version=20261107/part-00000.parquet",
+        "etag": "\"2df512aedd456f9044cd3e256308ee2a\"",
+        "bytes": 3730891,
+        "version_id": null,
+        "last_modified": "2026-11-10T09:36:30+00:00",
+        "sha256": "825147cbe4c5a5466fa8cec34eb0546d09b99b8b9367e34d6e89ecae5f0cbc13"
+      },
+      "rows": 105041,
+      "schema": "feed_version: string\nstop_id: string\nstop_name: string\ndidok: string\nstop_lat: double\nstop_lon: double\nstudy_canton_code: string\ncanton_join_status: string\nin_study_area: bool\nboundary_release: string\nboundary_crs: string\nlocation_type: string\nparent_station: string\ncanton_number: int64\ncanton_name: string\ncanton_candidate_count: int64\nboundary_layer: string\ncanton_joined_at_utc: string",
+      "missing_keys": 0,
+      "duplicate_keys": 0,
+      "wrong_feed_version": 0,
+      "distinct_didok": 35555,
+      "samples": [
+        {
+          "feed_version": "20261107",
+          "stop_id": "5457076",
+          "stop_name": "Praha hl. n.",
+          "didok": "5457076"
+        },
+        {
+          "feed_version": "20261107",
+          "stop_id": "7104307",
+          "stop_name": "Figueras Vilafant",
+          "didok": "7104307"
+        }
+      ],
+      "passed": true
+    },
+    "20261111": {
+      "source": {
+        "bucket": "datavault-v2",
+        "key": "silver/reference/gtfs_static_stops/feed_version=20261111/part-00000.parquet",
+        "etag": "\"33a23859aababc31448107f8b71e4d54\"",
+        "bytes": 3734673,
+        "version_id": null,
+        "last_modified": "2026-11-13T09:36:36+00:00",
+        "sha256": "ad459e23c2be88466608f0432a9a8e833aa8ee37a287da32b8c65fb2e38bc9f1"
+      },
+      "rows": 105083,
+      "schema": "feed_version: string\nstop_id: string\nstop_name: string\ndidok: string\nstop_lat: double\nstop_lon: double\nstudy_canton_code: string\ncanton_join_status: string\nin_study_area: bool\nboundary_release: string\nboundary_crs: string\nlocation_type: string\nparent_station: string\ncanton_number: int64\ncanton_name: string\ncanton_candidate_count: int64\nboundary_layer: string\ncanton_joined_at_utc: string",
+      "missing_keys": 0,
+      "duplicate_keys": 0,
+      "wrong_feed_version": 0,
+      "distinct_didok": 35555,
+      "samples": [
+        {
+          "feed_version": "20261111",
+          "stop_id": "5457076",
+          "stop_name": "Praha hl. n.",
+          "didok": "5457076"
+        },
+        {
+          "feed_version": "20261111",
+          "stop_id": "7104307",
+          "stop_name": "Figueras Vilafant",
+          "didok": "7104307"
+        }
+      ],
+      "passed": true
+    },
+    "20261114": {
+      "source": {
+        "bucket": "datavault-v2",
+        "key": "silver/reference/gtfs_static_stops/feed_version=20261114/part-00000.parquet",
+        "etag": "\"f6c2ebb486a2fef22e792faa19ed3d93\"",
+        "bytes": 3736102,
+        "version_id": null,
+        "last_modified": "2026-11-17T09:36:36+00:00",
+        "sha256": "735f807242090b6a84b4ad2f97a404f49d2f683e233bf64d6c29c399c1536b50"
+      },
+      "rows": 105069,
+      "schema": "feed_version: string\nstop_id: string\nstop_name: string\ndidok: string\nstop_lat: double\nstop_lon: double\nstudy_canton_code: string\ncanton_join_status: string\nin_study_area: bool\nboundary_release: string\nboundary_crs: string\nlocation_type: string\nparent_station: string\ncanton_number: int64\ncanton_name: string\ncanton_candidate_count: int64\nboundary_layer: string\ncanton_joined_at_utc: string",
+      "missing_keys": 0,
+      "duplicate_keys": 0,
+      "wrong_feed_version": 0,
+      "distinct_didok": 35548,
+      "samples": [
+        {
+          "feed_version": "20261114",
+          "stop_id": "5457076",
+          "stop_name": "Praha hl. n.",
+          "didok": "5457076"
+        },
+        {
+          "feed_version": "20261114",
+          "stop_id": "7104307",
+          "stop_name": "Figueras Vilafant",
+          "didok": "7104307"
+        }
+      ],
+      "passed": true
+    },
+    "20261118": {
+      "source": {
+        "bucket": "datavault-v2",
+        "key": "silver/reference/gtfs_static_stops/feed_version=20261118/part-00000.parquet",
+        "etag": "\"daa8e20deb11d2c77f5f2edb0626ac26\"",
+        "bytes": 3719765,
+        "version_id": null,
+        "last_modified": "2026-11-20T09:36:26+00:00",
+        "sha256": "fa139854383651db86efb04b16a3ec119cb1d320d73278f76aa7839e3ab7c28b"
+      },
+      "rows": 105048,
+      "schema": "feed_version: string\nstop_id: string\nstop_name: string\ndidok: string\nstop_lat: double\nstop_lon: double\nstudy_canton_code: string\ncanton_join_status: string\nin_study_area: bool\nboundary_release: string\nboundary_crs: string\nlocation_type: string\nparent_station: string\ncanton_number: int64\ncanton_name: string\ncanton_candidate_count: int64\nboundary_layer: string\ncanton_joined_at_utc: string",
+      "missing_keys": 0,
+      "duplicate_keys": 0,
+      "wrong_feed_version": 0,
+      "distinct_didok": 35547,
+      "samples": [
+        {
+          "feed_version": "20261118",
+          "stop_id": "5457076",
+          "stop_name": "Praha hl. n.",
+          "didok": "5457076"
+        },
+        {
+          "feed_version": "20261118",
+          "stop_id": "7104307",
+          "stop_name": "Figueras Vilafant",
+          "didok": "7104307"
+        }
+      ],
+      "passed": true
+    },
+    "20261121": {
+      "source": {
+        "bucket": "datavault-v2",
+        "key": "silver/reference/gtfs_static_stops/feed_version=20261121/part-00000.parquet",
+        "etag": "\"37a9aa7e22766c3df79cc0ffe3e2ac5d\"",
+        "bytes": 3716370,
+        "version_id": null,
+        "last_modified": "2026-11-24T09:36:16+00:00",
+        "sha256": "a8686f8ae48d9f80ae0026221567de4d36c5915500efe18f6f665083b29eaccc"
+      },
+      "rows": 105081,
+      "schema": "feed_version: string\nstop_id: string\nstop_name: string\ndidok: string\nstop_lat: double\nstop_lon: double\nstudy_canton_code: string\ncanton_join_status: string\nin_study_area: bool\nboundary_release: string\nboundary_crs: string\nlocation_type: string\nparent_station: string\ncanton_number: int64\ncanton_name: string\ncanton_candidate_count: int64\nboundary_layer: string\ncanton_joined_at_utc: string",
+      "missing_keys": 0,
+      "duplicate_keys": 0,
+      "wrong_feed_version": 0,
+      "distinct_didok": 35548,
+      "samples": [
+        {
+          "feed_version": "20261121",
+          "stop_id": "5457076",
+          "stop_name": "Praha hl. n.",
+          "didok": "5457076"
+        },
+        {
+          "feed_version": "20261121",
+          "stop_id": "7104307",
+          "stop_name": "Figueras Vilafant",
+          "didok": "7104307"
+        }
+      ],
+      "passed": true
+    }
+  },
+  "routes": {
+    "20261104": {
+      "source": {
+        "bucket": "datavault-v2",
+        "key": "bronze/gtfs_static/feed_version=20261104/gtfs_fp2026_20261104.zip",
+        "etag": "\"5b5626b1cd45525a75836e7657864746-35\"",
+        "bytes": 291058168,
+        "version_id": null,
+        "last_modified": "2026-11-06T23:48:05+00:00"
+      },
+      "zip_member": "routes.txt",
+      "headers": [
+        "route_id",
+        "agency_id",
+        "route_short_name",
+        "route_long_name",
+        "route_desc",
+        "route_type"
+      ],
+      "rows": 5189,
+      "missing_keys": 0,
+      "duplicate_keys": 0,
+      "samples": [
+        {
+          "route_id": "91-10-A-j26-1",
+          "agency_id": "78",
+          "route_short_name": "S10",
+          "route_long_name": "",
+          "route_type": "109"
+        },
+        {
+          "route_id": "91-10-B-j26-1",
+          "agency_id": "11",
+          "route_short_name": "S10",
+          "route_long_name": "",
+          "route_type": "109"
+        }
+      ],
+      "routes_uncompressed_bytes": 222846,
+      "s3_bytes_read": 28784,
+      "s3_range_requests": 11,
+      "passed": true
+    },
+    "20261107": {
+      "source": {
+        "bucket": "datavault-v2",
+        "key": "bronze/gtfs_static/feed_version=20261107/gtfs_fp2026_20261107.zip",
+        "etag": "\"b8c0a2062c2aa63e24edd1fab3cb324c-35\"",
+        "bytes": 293127611,
+        "version_id": null,
+        "last_modified": "2026-11-09T09:31:05+00:00"
+      },
+      "zip_member": "routes.txt",
+      "headers": [
+        "route_id",
+        "agency_id",
+        "route_short_name",
+        "route_long_name",
+        "route_desc",
+        "route_type"
+      ],
+      "rows": 5187,
+      "missing_keys": 0,
+      "duplicate_keys": 0,
+      "samples": [
+        {
+          "route_id": "91-10-A-j26-1",
+          "agency_id": "78",
+          "route_short_name": "S10",
+          "route_long_name": "",
+          "route_type": "109"
+        },
+        {
+          "route_id": "91-10-B-j26-1",
+          "agency_id": "11",
+          "route_short_name": "S10",
+          "route_long_name": "",
+          "route_type": "109"
+        }
+      ],
+      "routes_uncompressed_bytes": 222762,
+      "s3_bytes_read": 28766,
+      "s3_range_requests": 11,
+      "passed": true
+    },
+    "20261111": {
+      "source": {
+        "bucket": "datavault-v2",
+        "key": "bronze/gtfs_static/feed_version=20261111/gtfs_fp2026_20261111.zip",
+        "etag": "\"2550b3e1aa108ccd28026c96e149a08b-35\"",
+        "bytes": 292257915,
+        "version_id": null,
+        "last_modified": "2026-11-12T09:31:19+00:00"
+      },
+      "zip_member": "routes.txt",
+      "headers": [
+        "route_id",
+        "agency_id",
+        "route_short_name",
+        "route_long_name",
+        "route_desc",
+        "route_type"
+      ],
+      "rows": 5188,
+      "missing_keys": 0,
+      "duplicate_keys": 0,
+      "samples": [
+        {
+          "route_id": "91-10-A-j26-1",
+          "agency_id": "78",
+          "route_short_name": "S10",
+          "route_long_name": "",
+          "route_type": "109"
+        },
+        {
+          "route_id": "91-10-B-j26-1",
+          "agency_id": "11",
+          "route_short_name": "S10",
+          "route_long_name": "",
+          "route_type": "109"
+        }
+      ],
+      "routes_uncompressed_bytes": 222808,
+      "s3_bytes_read": 28768,
+      "s3_range_requests": 11,
+      "passed": true
+    },
+    "20261114": {
+      "source": {
+        "bucket": "datavault-v2",
+        "key": "bronze/gtfs_static/feed_version=20261114/gtfs_fp2026_20261114.zip",
+        "etag": "\"1f6ff4b8c68be174cb2c7f5236968828-35\"",
+        "bytes": 292103653,
+        "version_id": null,
+        "last_modified": "2026-11-16T09:31:23+00:00"
+      },
+      "zip_member": "routes.txt",
+      "headers": [
+        "route_id",
+        "agency_id",
+        "route_short_name",
+        "route_long_name",
+        "route_desc",
+        "route_type"
+      ],
+      "rows": 5190,
+      "missing_keys": 0,
+      "duplicate_keys": 0,
+      "samples": [
+        {
+          "route_id": "91-10-A-j26-1",
+          "agency_id": "78",
+          "route_short_name": "S10",
+          "route_long_name": "",
+          "route_type": "109"
+        },
+        {
+          "route_id": "91-10-B-j26-1",
+          "agency_id": "11",
+          "route_short_name": "S10",
+          "route_long_name": "",
+          "route_type": "109"
+        }
+      ],
+      "routes_uncompressed_bytes": 222893,
+      "s3_bytes_read": 28777,
+      "s3_range_requests": 11,
+      "passed": true
+    },
+    "20261118": {
+      "source": {
+        "bucket": "datavault-v2",
+        "key": "bronze/gtfs_static/feed_version=20261118/gtfs_fp2026_20261118.zip",
+        "etag": "\"a321aa32235b1e86fe0934b0003af929-35\"",
+        "bytes": 291720727,
+        "version_id": null,
+        "last_modified": "2026-11-19T09:31:15+00:00"
+      },
+      "zip_member": "routes.txt",
+      "headers": [
+        "route_id",
+        "agency_id",
+        "route_short_name",
+        "route_long_name",
+        "route_desc",
+        "route_type"
+      ],
+      "rows": 5187,
+      "missing_keys": 0,
+      "duplicate_keys": 0,
+      "samples": [
+        {
+          "route_id": "91-10-A-j26-1",
+          "agency_id": "78",
+          "route_short_name": "S10",
+          "route_long_name": "",
+          "route_type": "109"
+        },
+        {
+          "route_id": "91-10-B-j26-1",
+          "agency_id": "11",
+          "route_short_name": "S10",
+          "route_long_name": "",
+          "route_type": "109"
+        }
+      ],
+      "routes_uncompressed_bytes": 222759,
+      "s3_bytes_read": 28767,
+      "s3_range_requests": 11,
+      "passed": true
+    },
+    "20261121": {
+      "source": {
+        "bucket": "datavault-v2",
+        "key": "bronze/gtfs_static/feed_version=20261121/gtfs_fp2026_20261121.zip",
+        "etag": "\"ec2c5d80a8b8d39a095ca54dfc4cfd0f-35\"",
+        "bytes": 291738717,
+        "version_id": null,
+        "last_modified": "2026-11-23T09:32:41+00:00"
+      },
+      "zip_member": "routes.txt",
+      "headers": [
+        "route_id",
+        "agency_id",
+        "route_short_name",
+        "route_long_name",
+        "route_desc",
+        "route_type"
+      ],
+      "rows": 5188,
+      "missing_keys": 0,
+      "duplicate_keys": 0,
+      "samples": [
+        {
+          "route_id": "91-10-A-j26-1",
+          "agency_id": "78",
+          "route_short_name": "S10",
+          "route_long_name": "",
+          "route_type": "109"
+        },
+        {
+          "route_id": "91-10-B-j26-1",
+          "agency_id": "11",
+          "route_short_name": "S10",
+          "route_long_name": "",
+          "route_type": "109"
+        }
+      ],
+      "routes_uncompressed_bytes": 222797,
+      "s3_bytes_read": 28774,
+      "s3_range_requests": 11,
+      "passed": true
+    }
+  },
+  "passed": true,
+  "station_schemas_consistent": true,
+  "total_station_rows": 630343,
+  "total_route_rows": 31129
+}
