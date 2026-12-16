@@ -18,16 +18,8 @@ EventBridge initiates scheduled collection and processing. Lambda performs colle
 
 \begin{figure}[htbp]
 \centering
-\fbox{\begin{minipage}{0.90\textwidth}\centering
-Transport, weather, elevation, and boundaries\\[3pt]
-$\downarrow$ Scheduled collection and source preservation\\[3pt]
-S3 Bronze $\rightarrow$ Lambda decoding and Glue preparation $\rightarrow$ S3 Silver\\[3pt]
-$\downarrow$ Event integration, audit, and approved manifest\\[3pt]
-S3 Gold events $\rightarrow$ Research summaries and weekly evidence\\[3pt]
-$\downarrow$ Validated Glue JDBC loading and guarded publication\\[3pt]
-RDS PostgreSQL summaries and versioned lookups
-\end{minipage}}
-\caption{Implemented lake processing and completed relational publication. Full events and weekly evidence remain in S3; six summaries and two versioned lookups are served through PostgreSQL. Tableau account access was verified separately from dashboard construction.}
+\includegraphics[width=\textwidth]{images/project_architecture.png}
+\caption{System architecture linking transport and environmental sources to the S3 Bronze, Silver, and Gold layers, validated Glue and Step Functions loading, PostgreSQL, and the Tableau reporting interface. Detailed events and weekly evidence remain in S3; PostgreSQL serves analytical summaries and versioned lookups.}
 \label{fig:architecture}
 \end{figure}
 
