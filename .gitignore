@@ -27,3 +27,12 @@ rt-lambda-package/
 # Generated local Lambda deployment bundles (source is versioned)
 /collect_gtfs_rt*.zip
 /lambda_build/
+
+# Local analysis outputs and tool caches
+.ruff_cache/
+.pytest_cache/
+/.review-tools/
+/gtfs_rt_cadence_log.csv
+
+# Archived collection captures are local evidence, not source code.
+/experiments/collection_cadence/*.csv
