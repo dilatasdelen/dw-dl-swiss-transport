@@ -1,14 +1,35 @@
 \chapter{Data Visualization}\label{chap:dv}
 \section{Visualization Purpose}
-The serving layer supports the planner, operator, and commuter questions in Chapter~\ref{chap:intro}. The actual Tableau account read the published persistence view and both lookups without modification privileges. These checks establish database availability and access control, not a completed Tableau workbook or usability evaluation.
+The dashboards support the three personas defined in Chapter~\ref{chap:intro}: a planner, an operator's reliability analyst, and a commuter. They present weather comparisons, stop rankings and a map, temperature/elevation contrasts, and recurring hotspots. Dashboard screenshots provide the visual evidence for these selections.
 
-\section{Theoretical Model}
-Visuals should retain source, timing status, delay meaning, arrival/departure, usable counts, and coverage. Missing weather, sparse comparisons, and NULL persistence classifications should be displayed explicitly. Overlapping overall/weather scopes and pooled/stratified temperature scopes must not be summed. Medians and percentiles should be shown at their computed grain rather than averaged into a supposedly pooled percentile. Comparisons remain descriptive, not causal.
+\section{Visualization Framework and Interpretation}
+The design follows overview--filter--detail: summaries introduce patterns, controls narrow the population, and map/ranking selections reveal stop-level detail. Bar/dot charts compare magnitudes, lines show trends, the map locates stops, and the RQ4 heatmap selects time slots. Consistent colours, labels, counts, and coverage support interpretation.
+
+Source and timing semantics remain separate. Missing/sparse results are explicit; overlapping scopes must not be summed, and medians/percentiles must not be averaged across groups. Comparisons are descriptive.
 
 \section{Data Warehouse Visualization}
-Extracts from the five smaller summaries support chart/filter development. Persistence still has 17.17 million rows after column compaction; any extract should use an explicit analytical selection and be assessed for performance. Its complete compact view remains available in PostgreSQL. Detailed event investigations use targeted S3/Athena queries.
+Viewers select filters and then a stop or stop--line group to inspect detailed comparisons. Source, observation counts, and coverage must remain visible. Tableau uses prepared summaries rather than the complete event history. The inspected RQ1 Hyper extract includes dates through 5 December; exact source-run lineage remains to be recorded for each extract. Labels require version-aware joins so that repeated platforms or reference versions do not multiply measures.
 
-Stop and GTFS route labels require version-aware joins. Reference rows outside the study do not expand the approved event population. DIDOK is nonunique across platforms/versions and must not multiply station-summary measures. Native Ist-Daten lines retain their own codes without a guessed GTFS label.
+\section{Results and Answers to the Research Questions}\label{sec:researchfindings}
+The final dashboard selections show that weather-related delay patterns vary by location, elevation, and time. The following results describe the populations presented in the final presentation. They are associations, not estimates of delays caused by weather. Historical recorded delays and published predictions retain separate interpretations.
 
-\section{Answer to Business Questions}
-The outputs support weather contrasts (RQ1), station contrasts (RQ2), temperature/elevation comparisons (RQ3), and descriptive severity and weekly recurrence (RQ4). Final chart-based conclusions about the most affected bands, stops, or routes must come from reviewed result selections. Load counts alone do not establish those rankings or a weather effect.
+\subsection{RQ1: Weather and Delay Distributions}
+Historical arrival P90 delay was 182 seconds in normal weather, 198 in rain, and 200 in snow. Severe-delay rates were 10.3\%, 12.3\%, and 12.4\%: increases of 2.0 and 2.1 percentage points. Rain and snow therefore showed larger upper-tail delays. Frost showed lower median, P90, and severe-delay rates; service mix and season may affect these contrasts.
+
+\subsection{RQ2: Stop-Level Differences}
+Richenthal, Kurhaus had the largest presented adverse-minus-normal median difference (+32 seconds). Baldegg, Kantonsschule had an adverse-weather severe-delay rate of about 46\% in the Luzern selection. The first measures a weather contrast; the second measures an adverse-weather level. Neither ranking should be generalized beyond its filters and observation-support rules.
+
+\subsection{RQ3: Temperature Differences Across Elevation Bands}
+Cold-condition P90 arrival delays were 22 seconds lower below 500 metres but 21 seconds higher at elevations of at least 1,000 metres, relative to normal temperatures. The high-elevation difference narrowed to 3 seconds after excluding rain, snow, and strong wind. This dependence on concurrent weather and service composition prevents a causal temperature interpretation.
+
+\subsection{RQ4: Recurring Stop--Route--Time Hotspots}
+At Luzern, Kapuzinerweg, VBL 7, weekdays at 05:00, severe-week recurrence rose from 68\% in normal weather to 92\% in adverse weather (+24 percentage points). Recurrence concerns valid weeks, not individual arrivals. Luzern weekdays stood out partly because comparison coverage was better: only 259 of 2,394 shortlisted groups met the weather-comparison rules. Other cantons also contained recurring hotspots.
+
+\section{Business Value for the Three Personas}\label{sec:businessvalue}
+The integrated views turn separate datasets into a practical shortlist for investigation:
+\begin{itemize}[leftmargin=*]
+\item \textbf{Markus, mobility planner: where to monitor.} Elevation contrasts and recurring hotspots identify locations and periods for closer winter monitoring and consideration of timetable buffers. The analysis does not determine an optimal buffer or investment return.
+\item \textbf{Lena, reliability analyst: what to investigate.} Stop rankings and recurrence isolate stop--line--time groups for review against scheduling and operational records. Weather contrasts distinguish generally poor reliability from weather-associated differences. The prediction pilot supports selected estimate-versus-arrival checks, not network-wide accuracy claims.
+\item \textbf{Noah, commuter: how to plan ahead.} Historical weather and time-slot patterns inform extra travel time and connection planning. They are not live forecasts or validated recommendations for his particular Zug--Zurich journey.
+\end{itemize}
+The personas are illustrative. Usability, time savings, financial return, and operational improvements remain to be evaluated.

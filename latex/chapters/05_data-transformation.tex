@@ -39,44 +39,37 @@ Cleaning preserves uncertainty instead of replacing absent context with plausibl
 
 The station-difference summary screens comparisons for observation support. Threshold flags identify usability, not causal validity. Seasonal composition, different observation dates, service mix, and source coverage can influence normal/adverse contrasts. Event counts do not measure independent samples because arrivals and departures may belong to the same journey and many events share weather hours.
 
+Extreme delays are not removed merely because they are large: they are relevant to the severe-delay and P90 measures. Cancelled events and missing delays are excluded from metric denominators through explicit rules, while negative values retain their meaning as early events. Delay units are seconds, weather units are checked by the collectors, and timestamps are normalised to UTC before joins. Observation counts, missing-context flags, date coverage, and duplicate checks address consistency and completeness. These are rule-based checks; a general statistical drift detector and automated outlier correction were not implemented.
+
 \section{Data Quality and Validation}
-The approved event audit covers 381 selected service dates, including 364 historical dates. Sixty missing Silver hourly processing windows were repaired; no deferred dates remained at the pinned cutoff. The known upstream omission of historical 19 October 2026 is retained. The audit checks reports, expected source coverage, successful duplicate checks, and nonempty Parquet presence. It relies on producer validation and is not an independent rereading of every event.
+The latest approved event audit, with a 5 December 2026 cutoff, covers 391 selected service dates, including 364 historical dates. Sixty missing Silver hourly processing windows were repaired; no deferred dates remained at the pinned cutoff. The known upstream omission of historical 19 October 2026 is retained. The audit checks reports, expected source coverage, successful duplicate checks, and nonempty Parquet presence. It relies on producer validation and is not an independent rereading of every event.
 
-\begin{table}[htbp]
+The reconciled November summary counts are listed once in Table~\ref{tab:servinggrains}. Figures~\ref{fig:glueruns} and~\ref{fig:goldaudit} provide implementation evidence.
+
+\begin{figure}[htbp]
 \centering
-\caption{Approved Gold outputs through 25 November 2026. Counts describe summary rows, not distinct stops or journeys.}
-\begingroup
-\small
-\setlength{\tabcolsep}{5pt}
-\renewcommand{\arraystretch}{0.9}
-\begin{tabular}{lr}
-\toprule
-Dataset & Rows\\\midrule
-Weather impact & 72\\
-Station differences & 39,215\\
-Elevation patterns & 161\\
-Network descriptive hotspots & 78,681\\
-Temperature comparisons & 443\\
-Network persistence & 17,174,568\\
-Weekly persistence evidence & 136,496,468\\\bottomrule
-\end{tabular}
-\endgroup
-\label{tab:goldoutputs}
-\end{table}
+\includegraphics[width=0.95\linewidth]{images/glue_integration_success.jpeg}\par\smallskip
+\includegraphics[width=0.95\linewidth]{images/glue_audit_success.jpeg}
+\caption{Successful Gold integration and event-audit jobs in AWS Glue. Execution success confirms that the jobs completed; the audit report and reconciliation checks establish the scope and correctness of their outputs. Source: project console captures from the final presentation.}
+\label{fig:glueruns}
+\end{figure}
 
-The final report records zero duplicate keys and invalid metric rows across the six summaries. Independent bucket checks and validated deterministic assignment control within- and cross-bucket uniqueness. A one-week bounded reconciliation against 2,717,464 pilot groups reported zero count or weekly-flag mismatches. These checks establish processing consistency, not prediction accuracy.
+\begin{figure}[htbp]
+\centering
+\includegraphics[height=0.40\textheight,keepaspectratio]{images/gold_audit_passed.jpeg}
+\caption{Passed Gold event audit with a 5 December 2026 cutoff, 391 selected service dates, source counts, and context-match rates. It does not establish that every downstream summary was refreshed. Source: project audit capture.}
+\label{fig:goldaudit}
+\end{figure}
 
-Independent Parquet-footer checks covered the single temperature-summary file and all 416 persistence-summary files. They found 443 and 17,174,568 rows respectively, with no schema mismatches or metadata-read errors. Compressed sizes were approximately 0.04~MiB and 611~MiB. Footer checks validate metadata and schema consistency, rather than every grouping key or metric value; compressed file size does not predict indexed PostgreSQL storage.
+The summary-validation report for the November outputs records zero duplicate keys and invalid metric rows across the six summaries. Independent bucket checks and validated deterministic assignment control within- and cross-bucket uniqueness. A one-week bounded reconciliation against 2,717,464 pilot groups reported zero count or weekly-flag mismatches. These checks establish processing consistency, not prediction accuracy.
+
+The December refresh was selective rather than a complete regeneration of every summary. RQ1 extended the GTFS-Realtime observation period through 5 December, while RQ3 added time-based temperature summaries for the existing historical period. The separate successful run produced 14,771 weather-time rows and 4,064 temperature-time/canton rows, with zero invalid rows or duplicate keys. RQ2 and RQ4 retained their existing summaries. Consequently, the latest event audit and the older summary handoff describe different populations; the older integration pointer alone cannot establish the provenance of separately refreshed outputs.
 
 \subsection{Relational Reconciliation}
-Completed loading added validation beyond the Parquet-footer checks. Loaders compared every retained source key and value with staging and PostgreSQL data. Double comparisons used absolute and relative tolerances of $10^{-12}$; counts, identifiers, dates, and booleans were exact. All six summaries and both lookups reported zero unresolved key/value mismatches. Independent SQL counts matched all 32 persistence checkpoints and 17,174,568 physical rows. All 63,446 used versioned stop keys and 3,750 used GTFS route keys matched their lookups. Ist-Daten lines were deliberately excluded from the GTFS route join.
-
-These checks establish fidelity of the approved serving projection, not causality, prediction accuracy, or timetable completeness. Supporting arrays intentionally retained in S3 are outside the compact relational comparison. Chapter~\ref{chap:dw} distinguishes whole-table reruns from bucket-level persistence tests.
+The November summary loads were checked against every retained source key and value, with exact comparisons for identifiers and counts and $10^{-12}$ absolute and relative tolerances for floating-point values. All six summaries and both lookups reported zero unresolved mismatches. Chapter~\ref{chap:dw} presents the final physical counts and coverage checks. Supporting arrays intentionally retained in S3 were outside the compact relational comparison.
 
 \subsection{Pilot Findings and Their Scope}
-The temperature pilots verified hot and cold coverage in separate historical weeks. The 13 to 19 July 2026 pilot contained 3,071,686 usable hot events and 5,069,610 normal-temperature events in the pooled scope; 45 comparisons across both scopes passed the minimum-count screen. The 12 to 18 January pilot contained 1,405,254 cold events and 6,818,029 normal-temperature events, with 48 qualifying comparisons and 21 sparse cold-comparison rows. These totals establish comparison coverage, not the direction or size of a temperature association.
-
-The five-week Ist-Daten recurrence pilot, covering 5 January through 8 February 2026, reported 21,898 persistent measured-arrival groups and 22,359 measured-departure groups in the overall weather scope. These are versioned stop/line/hour/day-class groups, not unique stops. Only 130 measured-arrival groups and 129 measured-departure groups supported both normal and adverse comparisons under the strict weekly rules. The limited comparison support constrains weather-specific interpretation. These are pilot results and must not be relabelled as full-period hotspot totals.
+Hot/cold temperature pilots and a five-week recurrence pilot tested comparison coverage and weekly classifications before full-period processing. A bounded reconciliation against 2,717,464 pilot groups found zero count or weekly-flag mismatches. Pilot totals are validation evidence, not full-period findings; Chapter~\ref{chap:dv} presents the final analytical results.
 
 \section{Scalability and Reusability}
 Processing scripts separate collection, decoding, reference preparation, event selection, integration, audit, and summary production. Explicit date parameters support bounded reprocessing. Immutable attempts and approved manifests allow outputs to be checked before consumer selection. The persistence continuation reuses the five completed summaries with fingerprint and inventory checks, while processing weeks and final buckets independently. This preserves completed work and reduces the need to repeat the entire analytical calculation after a bounded-stage failure.

@@ -1,18 +1,33 @@
 \chapter{Conclusions}\label{chap:conclusions}
 \section{Discussion of the Solution}
-The pipeline integrates transport, weather, elevation, and canton context while preserving source and timing semantics. Explicit grains and approved manifests provide traceability. Its result is an S3 event history with research-specific relational summaries, rather than a single pooled punctuality measure or a fully populated event-fact star schema.
+The pipeline integrates transport, weather, elevation, and canton context while preserving source and timing semantics. Explicit grains and approved manifests provide traceability. Its result is an S3 event history and an aggregate dimensional warehouse: research-specific fact tables retain delay measures at explicit grains, with versioned stop and route dimensions where applicable. Detailed events remain available in S3 for further investigation.
 
 Serving design required measurements beyond compressed file size. The original persistence layout was unsafe within fixed RDS storage. A group-approved compact projection retained every group and scalar result while supporting arrays stayed in S3. Bucket-wise replacement and gated publication avoided a second complete copy. Step Functions removed dependence on an interactive user session.
 
 \section{Project Outcomes}
-The approved snapshot contains 449,817,630 events across 381 selected dates. Six summaries were published, including 17,174,568 persistence groups, with 630,343 versioned stop and 31,129 GTFS route references. Retained-key/value comparisons reported zero unresolved mismatches. Independent physical counts, complete used-key lookup coverage, duplicate-safe rerun tests, and Tableau-account reads established the serving layer.
+The latest approved Gold snapshot contains 498,153,725 events across 391 selected service dates, with a 5 December 2026 cutoff. The earlier 25 November snapshot contained 474,185,253 events across 381 dates. December refreshes were selective: RQ1 gained prediction coverage, RQ3 gained time-based summaries, and RQ2/RQ4 retained existing outputs. The documented serving load published six summaries, including 17,174,568 persistence groups, and two versioned lookups. Chapter~\ref{chap:dw} records the reconciliation results; Chapter~\ref{chap:dv} presents the research findings.
 
-These are engineering and validation outcomes. They do not alone establish weather-effect direction, passenger-level reliability, or prediction accuracy. Missing historical dates, incomplete context, different source statuses, uneven observation coverage, and sparse comparisons remain substantive limits. Pilot results must not be relabelled as full-period research conclusions.
+\section{Discussion of the Findings and Practical Value}
+The results in Section~\ref{sec:researchfindings} support a local, conditional interpretation of reliability. Rain and snow showed higher upper-tail arrival delays, temperature contrasts changed across elevation bands and concurrent-weather selections, and some stop--line--time groups showed higher severe-week recurrence under adverse weather. These patterns should not be reduced to a claim that every adverse condition worsens every service: the displayed frost comparison, for example, showed lower delays.
 
-\section{Future Work}
-The next analytical work is to complete and evaluate Tableau views, document each selected population, and derive research-question conclusions from the reconciled results. Persistence extract performance, unversioned station labels, and reader coordination during refreshes require explicit treatment.
+The main contribution is the combination of a traceable data pipeline with interactive comparisons that support practical screening. As explained in Section~\ref{sec:businessvalue}, Markus can identify monitoring priorities, Lena can shortlist operational investigations, and Noah can understand historical travel uncertainty. The system makes those comparisons repeatable and accessible without loading the complete event history into PostgreSQL. It provides evidence for deciding where to investigate, rather than proving the cause of a disruption or the return on a proposed intervention.
 
-Further work could validate timetable-operation denominators, establish route mappings between sources and versions, test recurrence-threshold sensitivity, and account for dependence among events sharing journeys and weather hours. These would strengthen interpretation; they are not prerequisites to the completed loading and reconciliation tasks.
+\section{Limitations}
+\begin{itemize}[leftmargin=*]
+\item \textbf{Short prediction history.} GTFS-Realtime collection began in November 2026. Its short period cannot represent seasonal prediction performance, and must remain distinct from the year-long historical analysis.
+\item \textbf{Descriptive comparisons.} Weather is associated with delays alongside service mix, season, demand, infrastructure, and operational disruptions. Many events share journeys and weather hours, so they are not independent observations. The comparisons do not establish causation or quantify uncertainty around every difference.
+\item \textbf{Uneven coverage.} Only 259 of 2,394 shortlisted RQ4 groups supported normal/adverse comparisons under the chosen rules. Missing context, the known missing historical date, and sparse groups limit comparability. A group without sufficient support is not evidence of reliable service or no weather association.
+\item \textbf{Budget and analytical scope.} Budget constraints limited repeated processing and the breadth of the presented analysis, which focused on arrival-delay findings. The stored event history includes both arrivals and departures; it was not restricted to late arrivals at ingestion. Early departures and other reliability questions remain outside the presented findings.
+\item \textbf{Refresh and user-validation limits.} December summaries were refreshed selectively. The latest event audit does not prove that every PostgreSQL table or Tableau extract uses that snapshot. Source-run lineage should be recorded per output. Dashboard usability and the practical benefits for the illustrative personas were not formally evaluated.
+\end{itemize}
+
+\section{Next Steps}
+\begin{enumerate}[leftmargin=*]
+\item Extend prediction collection across seasons, routes, and operators, and compare published estimates with recorded arrivals. Longer coverage would also support more weather-comparable groups.
+\item Compare similar services, account for other explanatory factors, quantify uncertainty, and test sensitivity to observation, coverage, and recurrence thresholds. Events sharing journeys or weather hours require appropriate treatment.
+\item Investigate early departures using the existing infrastructure. Nationwide and multi-year coverage could reveal longer-term patterns; prediction of high-risk conditions would require a separately evaluated model.
+\item Record each dashboard extract's source manifest and refresh date, check performance, and evaluate the views with representatives of the three personas. This would test whether monitoring priorities, operational shortlists, and commuter guidance provide measurable value.
+\end{enumerate}
 
 \section{GenAI Declaration}
 The team used generative AI assistants (Claude by Anthropic and ChatGPT by OpenAI) during this project. They were used to explain AWS service options and error messages, to suggest and review code for ingestion, Glue, and loading scripts, to draft SQL validation queries, and to improve the wording and structure of this report and the presentation. They were not used to generate data or results. Every AI-assisted code change was reviewed, tested, and run.

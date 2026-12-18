@@ -42,8 +42,27 @@ production persistence buckets were reconciled; the real repeat-load test covere
 bucket 00. Temporary tests separately covered 32-bucket duplicate rejection,
 forced-failure rollback, and restart.
 
+\begingroup
+\let\clearpage\newpage
+\newpage
+\section{Persistence Loading Workflow}\label{sec:persistenceworkflow}
+The AWS Step Functions graph shows configuration checks, storage monitoring, Glue job execution, and progression through sequential loading buckets. The graph ends before the separate final SQL reconciliation and publication steps described in Chapter~\ref{chap:dw}.
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{images/persistence_loading_workflow.png}
+\caption{Persistence-loading workflow in AWS Step Functions (project console capture).}
+\label{fig:persistenceworkflow}
+\end{figure}
+\endgroup
+\newpage
+
 \section{Setup and Run Instructions}\label{sec:setup}
 The complete code is available in the public repository \url{https://github.com/dilatasdelen/dw-dl-swiss-transport}. The \path{README.md} file lists every S3 prefix, script, and deployment parameter. The production pipeline runs in AWS (\texttt{us-east-1}) on the bucket \texttt{datavault-v2}.
+
+\subsection*{Evaluator access}
+The lecturer can inspect the code and implementation evidence at \url{https://github.com/dilatasdelen/dw-dl-swiss-transport}, and open the submitted dashboard at \href{https://public.tableau.com/app/profile/ji.hyeon.choung/viz/Weather_and_Public_Transport_Reliability_in_Switzerland/RQ1-GTFS-RTpublisheddelays}{Tableau Public: Weather and Public Transport Reliability in Switzerland}. The provided Tableau link is the evaluation entry point; no AWS or database credentials are required for this route. Open the published workbook, navigate between research-question views, and apply the controls described in Chapter~\ref{chap:dv}. The public link was supplied by the team; automated retrieval did not confirm its current availability.
+
+For technical verification, compare the Gold and loading evidence under \path{docs/database/evidence/} with the DDL in \path{sql/database/} and the loaders in \path{src/processing/database/}. Historical run reports describe their recorded snapshots, not a guarantee that infrastructure remains online. Re-running AWS jobs requires separately authorised access and can incur charges; it is not required to inspect the submitted results.
 
 \subsection*{Local environment}
 \begin{verbatim}
@@ -67,6 +86,43 @@ The tests run offline and make no AWS calls. A local GTFS-Realtime snapshot can 
 \end{enumerate}
 \par\endgroup
 Glue scripts require the Glue 5.0 runtime and the execution role \texttt{gtfs-glue-job-role}; local installation alone does not provide this runtime.
+
+\section{Source and Metadata Inventory}\label{sec:sourceaccess}
+\begin{table}[H]
+\centering\footnotesize
+\caption{Implemented source interfaces and request handling. URLs identify the endpoints or release entry points used by the scripts.}
+\begin{tabularx}{\linewidth}{@{}p{24mm}Xp{52mm}@{}}
+\toprule
+Source/type & Interface and authentication & Retrieval and failure handling\\\midrule
+GTFS-RT / dynamic & \url{https://api.opentransportdata.swiss/la/gtfs-rt}; bearer token & Complete feed; no pagination. Minute collection, 45-second timeout, separate request audit; no internal HTTP backoff loop.\\
+Ist-Daten / dynamic daily files & \url{https://archive.opentransportdata.swiss/actual_data_archive.htm}; public archive files & Daily CSVs selected by date; backfill manifests record available and missing dates.\\
+GTFS Static / versioned reference & \url{https://data.opentransportdata.swiss/dataset/timetable-2026-gtfs2020/permalink} & Redirect to complete ZIP; version and final source path retained.\\
+Weather / dynamic & \url{https://api.open-meteo.com/v1/forecast}; no API key in this setup & Hourly coordinate requests; 10-second timeout, 24-hour shape/unit checks. Late retries do not relabel newer forecasts as older snapshots.\\
+Weather / historical & \url{https://archive-api.open-meteo.com/v1/archive}; no API key & Date windows per location; 60-second timeout, one-second pacing. HTTP 429 defers subsequent windows for that location.\\
+Elevation / static reference & \url{https://api.open-meteo.com/v1/elevation}; no API key & Coordinate batches and cache; temporary-error retries and HTTP 429 Retry-After/backoff handling.\\
+Boundaries / static release & \url{https://data.geo.admin.ch/ch.swisstopo.swissboundaries3d/} & Release-specific complete download; 180-second timeout; retained release and coordinate-system metadata.\\\bottomrule
+\end{tabularx}
+\end{table}
+
+\noindent\textbf{Metadata responsibility.} Team Data Vault maintains the report's source inventory and the repository's processing definitions. This responsibility statement is not evidence of deployed Glue ownership tags. Operational catalogue definitions cover collection audits and decoding-quality records; S3 manifests, reference versions, rule identifiers, and run reports provide analytical lineage. A catalogue screenshot and deployed descriptions/owner tags for every analytical table were not available for verification.
+
+\section{Processing Flow}\label{sec:processingflow}
+\begin{figure}[H]
+\centering\small
+\begin{tabular}{c}
+\fbox{Source snapshots/files $\rightarrow$ Bronze originals and collection audit}\\[3pt]
+$\downarrow$\\[3pt]
+\fbox{Lambda decoding $\rightarrow$ Silver parsing, reference matching and selection}\\[3pt]
+$\downarrow$\\[3pt]
+\fbox{Gold cross-run deduplication $\rightarrow$ weather/elevation joins $\rightarrow$ event audit}\\[3pt]
+$\downarrow$\\[3pt]
+\fbox{Approved manifest $\rightarrow$ research summaries $\rightarrow$ reconciled PostgreSQL load}\\[3pt]
+$\downarrow$\\[3pt]
+\fbox{Published summaries and references $\rightarrow$ Tableau comparisons}
+\end{tabular}
+\caption{Implemented ingestion, transformation, and serving sequence. Batch stages reuse approved outputs; source-specific timing semantics remain separate. The detailed database controller appears in Appendix~\ref{sec:persistenceworkflow}.}
+\label{fig:processingflow}
+\end{figure}
 
 \chapter{Project Evaluation Grid}\label{chap:appendixB}
 \begin{table}[H]

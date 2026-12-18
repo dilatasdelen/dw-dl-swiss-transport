@@ -22,6 +22,10 @@
 \usepackage{ragged2e}
 \linespread{1.02}
 \setlength{\parskip}{3pt}
+% Top-align dedicated figure pages rather than vertically centring them.
+\makeatletter
+\setlength{\@fptop}{0pt}
+\makeatother
 \AtBeginDocument{\justifying}
 
 
@@ -46,7 +50,7 @@
 % TOC and lists
 \clearpage
 \pagestyle{plain}
-\setcounter{tocdepth}{2}
+\setcounter{tocdepth}{1}
 \begingroup
 \footnotesize
 \setlength{\baselineskip}{10pt}
