@@ -4,13 +4,11 @@ Data lake and warehouse pipeline analyzing weather, elevation, and public transp
 
 ## Project status
 
-Updated December 2, 2026.
-
-- The approved Gold snapshot contains **449,817,630 source-specific arrival/departure events** across 381 selected service dates, including 364 historical dates. October 19, 2026 is the known missing upstream Ist-Daten date.
-- Six Gold summaries and two versioned lookup tables are loaded into PostgreSQL and reconciled against the approved sources.
-- Five smaller summaries and both lookups passed full live reruns without duplicate rows. Persistence passed a full bucket-00 rerun and temporary 32-bucket recovery/rerun tests; a second complete production refresh was not run.
-- Tableau account access and read-only permissions are verified. Dashboard construction and interpretation remain separate work.
-- The LaTeX report records the implemented process, final counts, storage decisions and validation limits. It remains a draft, including outstanding author declarations and visualization work.
+- The latest approved Gold audit has a **5 December 2026 cutoff: 498,153,725 source-specific arrival/departure events across 391 selected service dates**. Historical coverage includes 364 dates; 19 October 2026 is the known upstream omission.
+- Summary refreshes were selective: RQ1 gained prediction coverage, RQ3 gained time-based summaries, and RQ2/RQ4 retained earlier outputs. The documented PostgreSQL load uses the earlier summaries; a newer event audit does not prove that every database table or Tableau extract was refreshed.
+- Six summaries and two versioned references were loaded and reconciled. Full events and supporting weekly evidence remain in S3. Existing manifests, rule identifiers and run reports define each output's population.
+- The [Tableau workbook](https://public.tableau.com/app/profile/ji.hyeon.choung/viz/Weather_and_Public_Transport_Reliability_in_Switzerland/RQ1-GTFS-RTpublisheddelays) presents the results. The [report](latex/Report_Preview.pdf) includes findings, limitations and implementation evidence; dashboard screenshots remain to be added.
+- See [code maintenance and offline checks](docs/CODE_MAINTENANCE.md) before changing or deploying scripts. Repository cleanup is **not** an AWS deployment or a regeneration of the published results.
 
 ## AWS deployment
 
@@ -55,7 +53,7 @@ Each date preserves the original `IstDaten.csv` and an `ingestion.json`
 manifest containing source and ingestion metadata.
 
 October 19, 2026 was absent from the official archive and fallback source.
-Daily ingestion is scheduled at 16:00 UTC.
+Daily ingestion was configured for 16:00 UTC. These schedules describe the collection setup; they are not a claim that collection remains enabled after the study.
 
 ### Weather
 
@@ -183,7 +181,7 @@ s3://datavault-v2/quality/stop_event_analysis_audit/run_id=e85ad74b72a34f1486455
 - `input_manifest.json` lists the approved event output paths for downstream analysis.
 - `report.json` contains validation results, match rates, and coverage notes.
 
-Use the manifest's exact paths when reading Gold.
+This is historical handoff evidence. For a new analysis, resolve the approved audit pointer for the intended snapshot and read its manifest's exact paths; do not treat this older folder as the latest population.
 
 ### Coverage limitations
 
@@ -234,13 +232,16 @@ See [database implementation, setup order and evidence](docs/database/README.md)
 | `docs/database/README.md` | Database architecture, setup sequence, permissions and repeatability notes |
 | `docs/database/evidence/` | Small JSON records of counts, provenance, timings, capacity tests and reconciliation; not the datasets |
 | `docs/database/DEVELOPMENT.md` | Execution flow, transaction boundaries, recovery and release procedure |
-| `.github/workflows/database-checks.yml` | Scoped offline formatting, loader tests and workflow simulations |
+| `.github/workflows/database-checks.yml` | Pipeline syntax, Silver/local collector checks, scoped formatting, loader tests and workflow simulations |
 | `requirements-database-dev.txt` | Pinned local formatter; separate from Glue runtime dependencies |
 | `tests/database/` | Offline loader checks; workflow simulations live with orchestration |
-| `latex/main.tex`, `latex/StyleAndSettings.sty` | Report entry point and formatting/navigation settings |
+| `scripts/check_python.py` | Import-free syntax checking for pipeline, tests and historical experiment sources |
+| `tests/test_local_gtfs_collector.py` | Mocked checks for local HTTP failures, credentials and timeout handling |
+| `docs/CODE_MAINTENANCE.md` | Current versus historical entry points, offline checks and release boundaries |
+| `latex/Report_Preview.tex`, `latex/StyleAndSettings.sty` | Report entry point and formatting/navigation settings |
 | `latex/chapters/`, `latex/chapters/references.bib` | Report content and bibliography |
 | `latex/Report_Preview.pdf` | Generated report preview for review |
-| `experiments/` | Earlier exploratory work, distinct from the production database loaders |
+| `experiments/` | Historical pilots and local processing prototypes; not scheduled production entry points |
 
 Raw/downloaded data belong in S3 or ignored local storage, not in Git. Root `collect_gtfs_rt*.zip` files are generated Lambda code/dependency bundles, not GTFS datasets; these and `lambda_build/` are excluded from commits. Rebuild deployment bundles from source when needed. Local presence does not mean a file is tracked or included in the submission.
 
@@ -263,7 +264,7 @@ Raw/downloaded data belong in S3 or ignored local storage, not in Git. Root `col
 | Gold event processing | `src/processing/glue_stop_event_analysis.py` |
 | Gold audit | `src/processing/audit_stop_event_analysis.py` |
 | Integrated Gold summaries | `src/processing/glue_gold_analysis_integrated.py` |
-| Temperature comparisons | `src/processing/glue_gold_analysis_temperature.py` |
+| Earlier standalone temperature comparisons | `src/processing/glue_gold_analysis_temperature.py` (historical; integrated summaries use the entry point above) |
 | Weekly persistence | `src/processing/glue_gold_persistence_batched.py` |
 
 ## Setup and deployment notes
@@ -309,9 +310,7 @@ Check deployed Lambda environment values when updating collectors.
 Use `sql/athena_gtfs_rt_monitoring.sql` for collection/decode monitoring
 and `s3://datavault-v2/athena-results/` for Athena results.
 
-Gold jobs used two G.1X workers with zero retries. Job metrics and
-Job observability metrics were disabled. Output/error logging can still
-incur CloudWatch charges.
+The persistence-loading jobs use two G.1X workers and zero retries. Other Gold jobs can have different resource and logging settings; inspect their recorded run configuration before deployment. Output/error logging and monitoring can incur CloudWatch charges independently of compute-runtime limits.
 
 Raw data, credentials, and generated deployment packages should remain
 excluded from commits.
