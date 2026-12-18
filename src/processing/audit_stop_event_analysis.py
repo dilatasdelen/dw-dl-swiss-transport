@@ -1,4 +1,4 @@
-"""Audit Gold reports and publish a KAN-38 input manifest.
+"""Audit Gold reports and publish an approved input manifest.
 
 Run as a Glue Spark script with --DATA_BUCKET datavault-v2, or locally
 with Python and boto3 using --DATA_BUCKET datavault-v2.
@@ -85,6 +85,7 @@ def report_problem(report, key, bucket):
 def audit(s3, bucket, last_date=LAST_DATE, deferred_dates=None):
     # List every Parquet and report once. Their keys also let us confirm that
     # each selected successful report points to at least one nonempty object.
+    """Select one accepted output per service date without rescanning event Parquet rows."""
     deferred_dates = deferred_dates or []
     deferred = {item["service_date"] for item in deferred_dates}
     objects = {}

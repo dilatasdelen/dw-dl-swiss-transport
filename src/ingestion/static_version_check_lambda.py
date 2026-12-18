@@ -32,6 +32,7 @@ DATE_IN_NAME = re.compile(r"(20\d{2})-?(\d{2})-?(\d{2})")
 
 
 def lambda_handler(event, context):
+    """Prepare references for the newest release without relaunching completed work."""
     event = event or {}
     if event.get("source") == "aws.glue":
         # Job 1 just finished: continue with job 2 for exactly that version
@@ -133,6 +134,7 @@ def version_from_name(name):
 
 
 def is_prepared(prefix, version):
+    """Use the versioned success marker rather than the presence of partial output."""
     key = f"{prefix}/feed_version={version}/{SUCCESS_MARKER}"
     try:
         s3.head_object(Bucket=DATA_BUCKET, Key=key)

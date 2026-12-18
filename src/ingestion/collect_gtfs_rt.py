@@ -33,6 +33,7 @@ _cached_api_key = None
 
 
 def get_api_key():
+    """Cache the Secrets Manager value for warm invocations; never log the token."""
     global _cached_api_key
 
     if _cached_api_key:
@@ -52,6 +53,7 @@ def get_api_key():
 
 
 def make_prefix(base, captured_at):
+    """Partition capture and audit objects by their UTC acquisition hour."""
     return (
         f"{base}/gtfs_rt/"
         f"ingest_date={captured_at:%Y-%m-%d}/"
@@ -60,6 +62,7 @@ def make_prefix(base, captured_at):
 
 
 def save_audit(audit, captured_at, request_id):
+    """Persist the request outcome independently from the immutable protobuf payload."""
     prefix = make_prefix("audit", captured_at)
     timestamp = captured_at.strftime("%Y%m%dT%H%M%S%fZ")
     key = f"{prefix}/{timestamp}_{request_id}.json"

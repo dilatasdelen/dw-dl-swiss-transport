@@ -24,6 +24,7 @@ STUDY_CANTONS = {1: "ZH", 3: "LU", 5: "SZ", 9: "ZG"}
 
 
 def sha256_file(path):
+    """Hash the archive incrementally so large downloads do not fill memory."""
     digest = hashlib.sha256()
     with open(path, "rb") as source:
         while chunk := source.read(1024 * 1024):
@@ -32,6 +33,7 @@ def sha256_file(path):
 
 
 def download(url, destination):
+    """Stream the public release to disk with a bounded HTTP timeout."""
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     with urllib.request.urlopen(request, timeout=180) as response, open(destination, "wb") as out:
         shutil.copyfileobj(response, out, length=1024 * 1024)

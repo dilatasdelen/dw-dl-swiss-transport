@@ -6,6 +6,7 @@ from google.transit import gtfs_realtime_pb2
 
 
 def _optional(message, field_name):
+    """Preserve missing protobuf values as None instead of silently treating them as zero."""
     try:
         return getattr(message, field_name) if message.HasField(field_name) else None
     except (ValueError, AttributeError):
@@ -13,6 +14,7 @@ def _optional(message, field_name):
 
 
 def _enum_name(message, field_name):
+    """Expose readable enum labels while preserving unknown numeric values."""
     value = _optional(message, field_name)
     if value is None:
         return None
@@ -22,6 +24,7 @@ def _enum_name(message, field_name):
 
 
 def feed_metadata(payload):
+    """Read only feed-level metadata for the collection audit."""
     feed = gtfs_realtime_pb2.FeedMessage()
     feed.ParseFromString(payload)
     return {

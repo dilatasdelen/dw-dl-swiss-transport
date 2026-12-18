@@ -22,10 +22,12 @@ PLAN_VERSION = "hourly_orchestration_v1"
 
 
 def encode(value):
+    """Use canonical JSON so the same input inventory produces the same plan hash."""
     return json.dumps(value, sort_keys=True, separators=(",", ":")).encode("utf-8")
 
 
 def read_json(bucket, key):
+    """Return None only for a missing checkpoint; propagate permissions or service failures."""
     try:
         response = s3.get_object(Bucket=bucket, Key=key)
     except ClientError as error:
@@ -43,6 +45,7 @@ def exists(bucket, key):
 
 
 def objects(bucket, prefix, suffix):
+    """List a complete, sorted object inventory for deterministic lineage checks."""
     return sorted(
         [{"key": item["Key"], "bytes": item["Size"], "etag": item["ETag"]}
          for page in s3.get_paginator("list_objects_v2").paginate(Bucket=bucket, Prefix=prefix)
@@ -52,6 +55,7 @@ def objects(bucket, prefix, suffix):
 
 
 def previous_hour(value):
+    """Convert the scheduled UTC instant into the preceding half-open hourly window."""
     if not isinstance(value, str) or not value:
         raise ValueError("Provide time as the Scheduler's scheduled-time, including its timezone")
     scheduled = datetime.fromisoformat(value.replace("Z", "+00:00"))
@@ -63,6 +67,7 @@ def previous_hour(value):
 
 
 def snapshot(bucket, date, hour):
+    """Require matching raw, decoded and quality objects before launching paid processing."""
     partition = f"ingest_date={date}/hour={hour}/"
     raw = objects(bucket, "bronze/gtfs_rt/" + partition, ".pb")
     decoded = objects(bucket, "silver/gtfs_rt_decoded/" + partition, ".jsonl.gz")
