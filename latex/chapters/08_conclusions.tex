@@ -1,32 +1,29 @@
 \chapter{Conclusions}\label{chap:conclusions}
 \section{Discussion of the Solution}
-The project establishes a reusable data pipeline for analysing public transport reliability across four Swiss cantons. It integrates archived GTFS-Realtime predictions and historical operating records with weather, stop elevation, and canton context while preserving source and timing semantics. Approved manifests trace each refresh to its selected event files in S3. Research-specific fact tables and versioned stop and route dimensions form an aggregate dimensional warehouse for repeatable comparisons. Detailed events remain available in S3 for further investigation.
-
-Serving design required measurements beyond compressed file size. The original persistence layout was unsafe within fixed RDS storage. A group-approved compact projection retained every group and scalar result while supporting arrays stayed in S3. Bucket-wise replacement and gated publication avoided a second complete copy. Step Functions removed dependence on an interactive user session.
+The project establishes a reusable, traceable pipeline combining transport, weather, elevation, and canton data for four cantons. Versioned references and manifests support repeatable analysis. Given limited RDS storage, compact persistence summaries, bucket-wise replacement, and S3-based detail and supporting arrays balance analytical access with storage constraints. Step Functions supports durable loading.
 
 \section{Project Outcomes}
-The latest approved Gold snapshot contains 498,153,725 events across 391 selected service dates, with a 5 December 2026 cutoff. The earlier 25 November snapshot contained 474,185,253 events across 381 dates. December refreshes were selective: RQ1 gained prediction coverage, RQ3 gained time-based summaries, and RQ2/RQ4 retained existing outputs. The documented serving load published six summaries, including 17,174,568 persistence groups, and two versioned lookups. Chapter~\ref{chap:dw} records the reconciliation results; Chapter~\ref{chap:dv} presents the research findings.
+Approved Gold audits cover 474,185,253 events across 381 service dates (25 November 2026) and 498,153,725 across 391 dates (5 December). The reconciled serving load published six summaries, including 17,174,568 persistence groups, and two versioned lookups (Chapter~\ref{chap:dw}). Chapter~\ref{chap:dv} documents the selective refresh and research findings.
 
 \section{Discussion of the Findings and Practical Value}
-The results in Section~\ref{sec:researchfindings} support a local, conditional interpretation of reliability. Rain and snow showed higher upper-tail arrival delays, temperature contrasts changed across elevation bands and concurrent-weather selections, and some stop--line--time groups showed higher severe-week recurrence under adverse weather. Frost showed lower delays in the displayed historical comparison. The Luzern pilot also tracked published arrival forecasts at several lead times and compared them with recorded arrivals.
+Rain and snow showed higher upper-tail delays; frost showed lower historical delays, while temperature contrasts varied by elevation and concurrent weather. Some stop--line--time groups showed higher severe-week recurrence in adverse weather. The Luzern pilot adds evidence about arrival forecast reliability.
 
-The project's contribution combines reusable data infrastructure, multidimensional reliability analysis, and interactive decision support. As explained in Section~\ref{sec:businessvalue}, Markus can set monitoring priorities, Lena can target service reviews, and Noah can use historical patterns to make more informed travel plans. The summaries make these comparisons accessible and repeatable as new data is processed. Quantifying intervention effects and financial return requires further operational and user evidence.
+The project's contribution combines reusable data infrastructure, multidimensional reliability analysis, and interactive decision support for planning, service reviews, and commuter travel planning (Section~\ref{sec:businessvalue}). Intervention effects and financial return require further operational and user evidence.
 
-\section{Limitations}
+\section{Limitations}\label{sec:analysis-limitations}
 \begin{itemize}[leftmargin=*]
-\item \textbf{Short prediction history.} GTFS-Realtime collection began in November 2026. Its short period limits seasonal prediction analysis. The matched forecast pilot covers five lines at one station on one morning.
-\item \textbf{Descriptive comparisons.} Weather is associated with delays alongside service mix, season, demand, infrastructure, and operational disruptions. Many events share journeys and weather hours, so they are not independent observations. The comparisons do not establish causation or quantify uncertainty around every difference.
-\item \textbf{Uneven coverage.} Only 259 of 2,394 shortlisted RQ4 groups supported normal/adverse comparisons under the chosen rules. Weather values are modelled, and missing context, the historical omission on 19 October 2026, and sparse groups limit comparability. A group without sufficient support is not evidence of reliable service or no weather association.
-\item \textbf{Budget and analytical scope.} Budget constraints limited repeated processing and the breadth of the presented analysis, which focused on arrival-delay findings. The stored event history includes both arrivals and departures; it was not restricted to late arrivals at ingestion. Early departures and other reliability questions remain outside the presented findings.
-\item \textbf{Dashboard refresh and user evaluation.} The dashboard uses fixed extracts covering the RQ-specific periods described in Chapter~\ref{chap:dv}. A recurring extract-refresh process and formal evaluation of usability and practical benefits with intended users remain future work.
+\item \textbf{Short prediction history.} Regular GTFS-Realtime collection started in November 2026, limiting seasonal analysis. The pilot covers five lines at one station on one morning.
+\item \textbf{Descriptive comparisons.} Service mix, season, demand, infrastructure, and disruptions can confound weather associations. Events share journeys and weather hours, limiting independence and causal interpretation. Uncertainty around the differences remains unquantified.
+\item \textbf{Uneven coverage.} Modelled weather, the missing 19 October 2026 historical date, missing context, and sparse groups limit comparability and network-wide generalisation. Insufficient coverage leaves reliability and weather associations unresolved.
+\item \textbf{Budget and scope.} Budget constraints limited reruns and analytical breadth. The results focus on arrivals; the event history also retains signed departure delays for future analysis.
 \end{itemize}
 
 \section{Next Steps}
 \begin{enumerate}[leftmargin=*]
-\item Collect predictions across more seasons, routes, and operators. Match them to recorded arrivals to assess errors and availability at each lead time. Longer coverage would also support more weather-comparable groups.
-\item Compare similar services, account for other explanatory factors, quantify uncertainty, and test sensitivity to observation, coverage, and recurrence thresholds. Events sharing journeys or weather hours require appropriate treatment.
-\item Investigate early departures using the retained signed departure records, and extend analysis to timetable-based denominators and cancellations where coverage permits. Validating stop references and weather coverage in additional cantons would allow the pipeline to explore wider geographical and multi-year patterns. Prediction of high-risk conditions would require a separately evaluated model.
-\item For future refreshes, carry source-manifest references and refresh dates into the published extracts and validate their performance. Evaluate the views with representatives of the three personas to test whether monitoring priorities, operational shortlists, and travel planning provide measurable value.
+\item Extend collection across seasons, routes, and operators, matching forecasts to recorded arrivals to assess errors and availability by lead time and improve weather-comparison coverage.
+\item Compare similar services, account for confounders and shared journeys/weather hours, quantify uncertainty, and test threshold sensitivity.
+\item Analyse early departures, cancellations and timetable-based denominators; validate additional cantons and multi-year coverage. Evaluate any future predictive model separately.
+\item Establish recurring extract refreshes with manifest references and refresh dates, test performance, and evaluate practical value with representatives of the three personas.
 \end{enumerate}
 
 \section{GenAI Declaration}

@@ -10,11 +10,7 @@ Bronze retains native formats: GTFS-Realtime protobuf, Static ZIP archives, hist
 Full-period persistence is divided into weekly calculations and deterministic summary buckets. Successful completion checkpoints cover 56 selected weeks and 32 final buckets. This decomposition bounds individual processing stages and permits continuation without recollecting source events. Weekly delay arrays preserve the evidence needed to compute pooled percentiles; these arrays remain internal S3 evidence rather than relational serving columns.
 
 \section{Database Design}
-Six summary relations correspond to distinct analytical grains. Their common source, timing-status, delay-meaning, and event-type attributes prevent incompatible measures from being silently pooled. The remaining grouping fields define station comparisons, elevation-weather groups, network dimensions, temperature comparisons, or weekly persistence groups.
-
-Composite primary or NULL-safe unique keys define each summary grain; Figure~\ref{fig:dimensionalmodel} records them. Persistence uses 32 physical partitions, with source-hash validation preventing cross-bucket placement. The serving view hides the bucket identifier. All observed groups remain, including sparse groups represented by flags or NULL classifications.
-
-Delays use integer types, large counts use wide integers, and rates use floating-point types. Source timestamps are converted to timezone-aware database timestamps. The event-detail receiver remains unused: detailed events stay in S3, while aggregate facts and applicable reference dimensions support reporting.
+The six summary grains and composite primary or NULL-safe unique keys are defined in Chapter~\ref{chap:dw}. Persistence uses 32 physical partitions with validated source-hash placement; the serving view hides the bucket identifier. Delays use integer types, counts use wide integers, rates use floating-point types, and timestamps are timezone-aware. Detailed events remain in S3; the relational event-detail receiver is unused.
 
 \subsection{Measured Capacity and Compact Persistence}
 A 16,384-row sample from 64 files across all 32 approved buckets measured the original persistence layout at 1,067 bytes per row including its index, implying approximately 17.07~GiB at full scale. Available RDS storage was approximately 16.98~GiB at that check, before staging or operating headroom. The compressed 611~MiB Parquet size was therefore not a reliable PostgreSQL footprint estimate.

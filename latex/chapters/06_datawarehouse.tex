@@ -3,7 +3,7 @@
 PostgreSQL serves delay and recurrence summaries for the three personas in Chapter~\ref{chap:intro}. Detailed events remain in S3 for targeted Athena investigation, avoiding full event-history loading and repeated scans from Tableau.
 
 \section{Data Warehouse Modeling}
-The aggregate dimensional model contains six summary facts and two versioned reference dimensions. Gold defines each fact grain; database loading retains all approved groups, including sparse results. In Table~\ref{tab:servinggrains}, $B$ denotes source type, timing-status group, delay meaning, and event type.
+The model contains six summary facts and two versioned references, retaining all approved groups, including sparse results. In Table~\ref{tab:servinggrains}, $B$ denotes source type, timing-status group, delay meaning, and event type.
 
 \begin{table}[htbp]
 \centering\small
@@ -30,7 +30,7 @@ Stop and route dimensions contain 630,343 and 31,129 versioned records. Persiste
 \label{fig:dimensionalmodel}
 \end{figure}
 
-Figure~\ref{fig:dimensionalmodel} shows all eight serving relations and their composite natural keys. Dashed joins are validated logical relationships, not enforced foreign keys; the route join applies only to the GTFS namespace. Other summaries retain independent grains. Supporting load-audit objects and physical partitions are excluded from this logical view.
+Figure~\ref{fig:dimensionalmodel} shows the logical keys and validated joins. The route join applies to GTFS identifiers; other summaries retain independent grains. Load-audit objects and physical partitions are omitted from this logical view.
 
 \section{Architecture and Access Control}
 Database \texttt{datavault}, schema \texttt{gold}, runs on RDS PostgreSQL 18.3 with encrypted gp3 storage and SSL. Glue uses an S3 endpoint and restricted networking. The loader has staging/write privileges; Tableau can only read published views and lookups. SSL reads and denied lookup-modification privileges were verified.

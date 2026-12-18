@@ -1,20 +1,14 @@
 \chapter{Data Visualization}\label{chap:dv}
 \section{Visualization Purpose}
-The dashboards support the three personas defined in Chapter~\ref{chap:intro}: a planner, an operator's reliability analyst, and a commuter. Users can compare delays by weather and elevation, explore stop differences on a map, and identify recurring severe delays by line and time of day. The examples below use arrival events. The workbook retains separate arrival and departure selections where available.
+The dashboards support the three personas in Chapter~\ref{chap:intro} through weather and elevation comparisons, stop rankings, and recurring line-time patterns. The examples use arrivals; departure selections are available where supported.
 
 \section{Visualization Framework and Interpretation}
-The design follows overview--filter--detail: summaries introduce patterns, controls narrow the population, and map/ranking selections reveal stop-level detail. Bar/dot charts compare magnitudes, lines show trends, the map locates stops, and the RQ4 heatmap selects time slots. Consistent colours, labels, counts, and coverage support interpretation.
+The overview--filter--detail design uses bars and dots for magnitudes, lines for trends, maps for location, and the RQ4 heatmap for time-slot selection. Controls and selection actions reveal details, counts, and coverage. Comparisons follow Chapter~\ref{chap:transformation}'s source and metric definitions; medians and percentiles are computed at the relevant aggregation grain.
 
-Source and timing semantics remain separate. Historical examples use Ist-Daten \texttt{REAL}, and the GTFS-Realtime delay comparison uses the latest valid published prediction in the processing window. Missing/sparse results are explicit. Overlapping scopes must not be summed, and medians/percentiles must not be averaged across groups. Comparisons are descriptive.
-
-\section{Data Warehouse Visualization}
-The original Gold summaries were based on the approved snapshot through 25 November 2026. To extend the dashboard analysis within the remaining budget, we refreshed selected summaries and reused others. For RQ1, extending GTFS-Realtime coverage through 5 December provided more observations for the weather comparison. We retained the historical analysis period and added time trends by day, week, month, and local hour. RQ2 and RQ4 rely on the longer Ist-Daten history, so their existing summaries were reused. RQ3 retained the original overall temperature--elevation comparisons and gained monthly and seasonal breakdowns by canton.
-
-The RQ2 map added stop names and coordinates from reference data and a canton-boundary layer, linking the map, ranking, and selected-stop profile. Version-aware label joins preserve the station-level grain. RQ4 derives weather-specific coverage from Gold weekly evidence for the Tableau extract and displays passenger-facing stop and line labels where resolved. The workbook packages these results as local Hyper extracts. The complete compact persistence summary (17,174,568 groups) remains in PostgreSQL, and the detailed event history remains in S3 for targeted investigations.
+\section{Data Warehouse Visualization}\label{sec:dashboard-data}
+Within the remaining budget, the 25 November 2026 Gold summaries were reused for RQ2/RQ4 and RQ3's overall comparisons. A selective refresh extended RQ1 GTFS-Realtime through 5 December and added historical day/week/month/hour trends, plus RQ3 monthly/seasonal trends by canton. RQ2 uses version-aware stop references and canton boundaries; RQ4 derives weather-specific coverage and passenger-facing labels from existing evidence. The dashboard packages these results as fixed local Hyper extracts, with the full compact summary in PostgreSQL and detailed events in S3.
 
 \section{Results and Answers to the Research Questions}\label{sec:researchfindings}
-The results describe the populations presented in the final dashboard. They show how weather-related delay patterns vary by location, elevation, and time, with measured historical delays and published predictions evaluated separately.
-
 \subsection{RQ1: Weather and Delay Distributions}\label{sec:result-rq1}
 The historical comparison uses Ist-Daten \texttt{REAL} arrivals from 9 November 2025 through 8 November 2026. The pooled adverse category had a median of 60 seconds, a P90 of 176 seconds, and a severe-delay rate of 9.56\%, all below the normal-weather values (Table~\ref{tab:rq1-arrival-weather}). The breakdown shows why the pooled result is incomplete. Frost, the largest adverse category, had a lower delay across all three measures, while rain and snow had higher medians, P90 values, and severe-delay rates than normal weather.
 
@@ -36,7 +30,7 @@ Snow    &   6,662,770 & 67 & 200 & 12.45\% \\
 \end{tabular}
 \end{table}
 
-Figure~\ref{fig:rq1-history-dashboard} shows the historical weather comparison and monthly trend.
+Figure~\ref{fig:rq1-history-dashboard} presents this comparison and the monthly trend.
 
 \begin{figure}[H]
 \centering
@@ -47,9 +41,7 @@ Figure~\ref{fig:rq1-history-dashboard} shows the historical weather comparison a
 
 For GTFS-Realtime published arrival predictions from 9 November through 5 December 2026, the normal group (11,655,002 observations) and the pooled adverse group (4,045,285 observations) both had a median of 72 seconds and a P90 of 216 seconds. The share predicted to be severely delayed was 14.64\% in normal weather and 14.84\% in adverse weather. Snow had a higher P90 of 264 seconds and a severe-delay rate of 20.74\% across 299,297 observations. Weather was unmatched for 550,004 of the 16,250,291 usable arrival predictions. The strong-wind category contained 4,823 usable predictions in the real-time period. The historical arrival comparison had no usable observations classified as strong wind.
 
-The prediction pilot at Luzern Bahnhof covered scheduled arrivals from 07:06 through 09:59 local time on 25 November 2026, for VBL lines 1, 2, 6, 7, and 14. It matched 180 arrivals with an Ist-Daten \texttt{REAL} record and a complete set of captured forecasts from five to one minute before scheduled arrival. For example, the 08:13 arrival on line 2 was 474 seconds late. The forecast was 156 seconds of delay five minutes before the scheduled time and 276 seconds one minute before it. The pilot shows how forecasts changed and how much error remained near the scheduled arrival.
-
-Figure~\ref{fig:rq1-rt-dashboard} shows the published-delay comparison and the selectable-route prediction pilot.
+The selectable-route pilot at Luzern Bahnhof covered scheduled arrivals from 07:06 through 09:59 local time on 25 November 2026, for VBL lines 1, 2, 6, 7, and 14. It matched 180 arrivals with an Ist-Daten \texttt{REAL} record and a complete set of captured forecasts from five to one minute before scheduled arrival. For example, the 08:13 arrival on line 2 was 474 seconds late. The forecast was 156 seconds of delay five minutes before the scheduled time and 276 seconds one minute before it, illustrating the revisions and remaining prediction error (Figure~\ref{fig:rq1-rt-dashboard}).
 
 \begin{figure}[H]
 \centering
@@ -59,13 +51,11 @@ Figure~\ref{fig:rq1-rt-dashboard} shows the published-delay comparison and the s
 \end{figure}
 
 \subsection{RQ2: Stop-Level Differences}\label{sec:result-rq2}
-The station comparison uses Ist-Daten \texttt{REAL} arrivals from 9 November 2025 through 9 November 2026. Observed dates vary by stop and weather class. Rankings use adverse-minus-normal median differences across signed delays, requiring at least 30 observations per group. The adverse median and the share of arrivals at least 180 seconds late indicate absolute severity.
+The station comparison uses Ist-Daten \texttt{REAL} arrivals from 9 November 2025 through 9 November 2026, with observed dates varying by stop and weather. Rankings use adverse-minus-normal median differences (Section~\ref{sec:weather-elevation-rules}); the adverse median and severe-delay rate indicate absolute severity.
 
 The largest eligible median increases within each canton were 68 seconds at St\"afa, Lindenb\"ankli (Z\"urich; 381 normal and 61 adverse observations), 34 seconds at Seewen SZ, Seemattli (Schwyz; 13,216 and 3,351), 32 seconds at Richenthal, Kurhaus (Luzern), and 20 seconds at Baar Neufeld (Zug; 41,212 and 4,391).
 
-At Richenthal, Kurhaus, the median increased from 17 seconds in normal weather (1,128 observations) to 49 seconds in adverse weather (56 observations). Its adverse severe-delay rate was 14.3\%. Its arrivals in these two weather groups were observed from July through November 2026. Baldegg, Kantonsschule ranked fourth in Luzern with a smaller difference of 24 seconds, from 147 seconds (309 observations) to 171 seconds (39 observations). Its adverse severe-delay rate was 46.2\%. Baldegg therefore had more severe absolute delays in this comparison, and its 39 adverse observations make follow-up validation especially relevant. The comparison pools arrivals across lines and hours within each stop, so differences in the mix of services are part of the observed station-level contrast.
-
-Figure~\ref{fig:rq2-stop-dashboard} illustrates the linked Luzern ranking, map, and selected-stop delay profile.
+At Richenthal, Kurhaus, the median increased from 17 seconds in normal weather (1,128 observations) to 49 seconds in adverse weather (56 observations). Its adverse severe-delay rate was 14.3\%. Its arrivals in these two weather groups were observed from July through November 2026. Baldegg, Kantonsschule ranked fourth in Luzern with a smaller difference of 24 seconds, from 147 seconds (309 observations) to 171 seconds (39 observations). Its adverse severe-delay rate was 46.2\%. Baldegg had more severe absolute delays (Figure~\ref{fig:rq2-stop-dashboard}); its 39 adverse observations make follow-up validation especially relevant. Pooling arrivals by stop means line and hour composition may influence the observed contrast.
 
 \begin{figure}[H]
 \centering
@@ -75,7 +65,7 @@ Figure~\ref{fig:rq2-stop-dashboard} illustrates the linked Luzern ranking, map, 
 \end{figure}
 
 \subsection{RQ3: Temperature Differences Across Elevation Bands}\label{sec:result-rq3}
-The temperature view uses below $0\,^{\circ}\mathrm{C}$ for cold, at least $25\,^{\circ}\mathrm{C}$ for hot, and the interval between them as its normal-temperature reference. It shows all matched weather and a second scope that excludes rain, snow, and strong wind. The overall Ist-Daten \texttt{REAL} arrival comparisons draw on service dates from 9 November 2025 through 9 November 2026. The refreshed monthly and seasonal charts use 9 November 2025 through 8 November 2026, with percentiles computed separately at each time grain.
+The overall Ist-Daten \texttt{REAL} arrival comparisons use 9 November 2025--9 November 2026; monthly and seasonal trends end on 8 November 2026 (Figure~\ref{fig:rq3-temperature-dashboard}). Temperature bands and concurrent-weather scopes follow Section~\ref{sec:weather-elevation-rules}.
 
 The cold P90 was lower than normal in the low and middle elevation bands, while the hot P90 was higher. At 1,000~m and above the direction reversed for both temperature groups (Table~\ref{tab:rq3-elevation}). In the highest band, the cold, normal-temperature, and hot medians were 70, 66, and 67 seconds, with severe-delay rates of 15.40\%, 13.51\%, and 12.37\%. Excluding rain, snow, and strong wind reduced the cold P90 gap from 21 seconds to 3 seconds (209 versus 206 seconds, with 58,441 and 298,648 observations). The temperature contrast therefore depends on elevation and on which concurrent weather is included. It also reflects differences in the services and periods represented in each group.
 
@@ -95,8 +85,6 @@ Below 500~m & 157 (11,728,448) & 179 (135,942,830) & 184 (18,309,594) \\
 \end{tabular}
 \end{table}
 
-Figure~\ref{fig:rq3-temperature-dashboard} combines the overall temperature--elevation comparison with an independently filtered monthly trend.
-
 \begin{figure}[H]
 \centering
 \includegraphics[width=\linewidth,height=0.72\textheight,keepaspectratio]{images/dashboard_rq3_temperature.png}
@@ -105,13 +93,9 @@ Figure~\ref{fig:rq3-temperature-dashboard} combines the overall temperature--ele
 \end{figure}
 
 \subsection{RQ4: Recurring Stop--Route--Time Hotspots}\label{sec:result-rq4}
-The hotspot analysis uses Ist-Daten \texttt{REAL} arrivals from 9 November 2025 through 25 November 2026, grouped by stop, line, local hour, and weekday or weekend. A week is valid for a group and weather scope when it has at least ten usable arrivals. It is severe when at least 20\% of those arrivals are severely delayed. Recurrence is the share of valid weeks classified as severe, with 50\% as the threshold for a recurring hotspot among groups meeting the coverage rules.
+RQ4 uses Ist-Daten \texttt{REAL} arrivals from 9 November 2025 through 25 November 2026. Using the coverage criteria in Section~\ref{sec:weekly-persistence-rule}, 259 of the 2,394 shortlisted groups qualified for comparison in both normal and adverse weather. The shortlist includes up to 20 groups per canton, day type, and hour. Luzern had 116 comparable weekday groups, versus 36 in Z\"urich, 22 in Zug, and one in Schwyz.
 
-The shortlist kept up to 20 groups per canton, day type, and hour. Weather-specific coverage is the share of eligible weeks with observations of the respective weather condition that qualify as valid weeks (Section~\ref{sec:weekly-persistence-rule}). Each condition requires at least five valid weeks and at least 50\% coverage. Of the 2,394 shortlisted groups, 259 met the coverage requirements in both normal and adverse weather. Luzern had 116 comparable weekday groups, versus 36 in Z\"urich, 22 in Zug, and one in Schwyz. Coverage affects the displayed comparison counts.
-
-At Luzern, Kapuzinerweg, VBL line 7 on weekdays from 05:00 to 05:59 was severe in 39 of 53 valid weeks overall (74\%, 1,766 arrivals). It was severe in 30 of 44 valid normal weeks (68\%, 1,331 arrivals) and 11 of 12 valid adverse weeks (92\%, 346 arrivals). The group had recurring delays under both conditions, with a higher observed recurrence under adverse weather. The adverse percentage is based on fewer weeks and describes weekly recurrence for this group.
-
-Figure~\ref{fig:rq4-hotspot-dashboard} shows the time-slot heatmap and the evidence for the selected hotspot.
+At Luzern, Kapuzinerweg, VBL line 7 on weekdays from 05:00 to 05:59 was severe in 39 of 53 valid weeks overall (74\%, 1,766 arrivals). It was severe in 30 of 44 valid normal weeks (68\%, 1,331 arrivals) and 11 of 12 valid adverse weeks (92\%, 346 arrivals). The group had recurring delays under both conditions, with a higher observed recurrence under adverse weather, based on fewer weeks (Figure~\ref{fig:rq4-hotspot-dashboard}).
 
 \begin{figure}[H]
 \centering
@@ -122,8 +106,8 @@ Figure~\ref{fig:rq4-hotspot-dashboard} shows the time-slot heatmap and the evide
 
 \section{Business Value for the Three Personas}\label{sec:businessvalue}
 \begin{itemize}[leftmargin=*]
-\item \textbf{Markus, mobility planner: where to monitor.} RQ1 shows higher upper-tail delays during rain and snow. RQ3 highlights the larger cold-weather P90 at high elevations when concurrent hazards are included. Markus can use these findings to choose services and weather periods for closer monitoring. Assessing timetable buffers also requires schedule, demand, and operating evidence.
-\item \textbf{Lena, reliability analyst: what to investigate.} RQ2 helps Lena select stops for service reviews using both the weather difference and absolute adverse-weather delays, as illustrated by Richenthal and Baldegg. RQ4 helps identify the lines and hours with persistent problems, including Kapuzinerweg. The Luzern pilot adds evidence for reviewing how published estimates change and differ from observed arrivals.
-\item \textbf{Noah, commuter: how to plan ahead.} Historical stop, line, and time-slot patterns can inform when to allow extra travel time on covered parts of his journey. For instance, the weekday 06:00 group for line 601 at Zug, V-Zug was severe in 11 of 41 valid normal weeks and 4 of 7 valid adverse weeks. The Luzern pilot illustrates how predictions can change shortly before arrival. Its findings concern the pilot lines, so travel planning on the Zug--Z\"urich corridor requires the applicable route and time evidence.
+\item \textbf{Markus, mobility planner: where to monitor.} Higher upper-tail delays in rain and snow (RQ1) and cold, high-elevation conditions with concurrent hazards (RQ3) help target monitoring. Timetable buffer decisions also require schedule, demand, and operating evidence.
+\item \textbf{Lena, reliability analyst: what to investigate.} RQ2 combines weather differences and absolute delay severity to prioritise reviews of stops such as Baldegg. RQ4 identifies recurring line-time problems, including Kapuzinerweg; the Luzern pilot supports reviews of prediction reliability.
+\item \textbf{Noah, commuter: how to plan ahead.} At Zug, V-Zug, weekday 06:00 arrivals on line 601 were severe in 11 of 41 valid normal weeks and 4 of 7 valid adverse weeks. Such patterns can inform travel buffers. The Luzern prediction pilot illustrates forecast revisions; journey planning requires evidence for the relevant route and time.
 \end{itemize}
 These are intended uses for illustrative personas. Usability, time savings, financial return, and operational improvements remain to be evaluated.
