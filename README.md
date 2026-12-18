@@ -7,7 +7,7 @@ Data lake and warehouse pipeline analyzing weather, elevation, and public transp
 - The latest approved Gold audit has a **5 December 2026 cutoff: 498,153,725 source-specific arrival/departure events across 391 selected service dates**. Historical coverage includes 364 dates; 19 October 2026 is the known upstream omission.
 - Summary refreshes were selective: RQ1 gained prediction coverage, RQ3 gained time-based summaries, and RQ2/RQ4 retained earlier outputs. The documented PostgreSQL load uses the earlier summaries; a newer event audit does not prove that every database table or Tableau extract was refreshed.
 - Six summaries and two versioned references were loaded and reconciled. Full events and supporting weekly evidence remain in S3. Existing manifests, rule identifiers and run reports define each output's population.
-- The [Tableau workbook](https://public.tableau.com/app/profile/ji.hyeon.choung/viz/Weather_and_Public_Transport_Reliability_in_Switzerland/RQ1-GTFS-RTpublisheddelays) presents the results. The [report](latex/Report_Preview.pdf) includes findings, limitations and implementation evidence; dashboard screenshots remain to be added.
+- The [Tableau workbook](https://public.tableau.com/app/profile/ji.hyeon.choung/viz/Weather_and_Public_Transport_Reliability_in_Switzerland/RQ1-GTFS-RTpublisheddelays) presents the results. The [final report](latex/main.pdf) includes findings, limitations, implementation evidence and dashboard screenshots.
 - See [code maintenance and offline checks](docs/CODE_MAINTENANCE.md) before changing or deploying scripts. Repository cleanup is **not** an AWS deployment or a regeneration of the published results.
 
 ## AWS deployment
