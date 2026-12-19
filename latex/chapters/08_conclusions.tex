@@ -1,14 +1,20 @@
 \chapter{Conclusions}\label{chap:conclusions}
 \section{Discussion of the Solution}
-The project establishes a reusable, traceable pipeline combining transport, weather, elevation, and canton data for four cantons. Versioned references and manifests support repeatable analysis. Given limited RDS storage, compact persistence summaries, bucket-wise replacement, and S3-based detail and supporting arrays balance analytical access with storage constraints. Step Functions supports durable loading.
+Transport records, weather, elevation, and administrative boundaries are published separately. These sources alone do not provide the linked weather--delay comparisons needed by the three personas. Our system fills this integration and analysis gap: it aligns identifiers, times, and reference versions, combines the sources in a traceable pipeline, and produces results that can be explored together in Tableau.
+
+The dashboards organise the evidence around user questions: Markus can locate monitoring priorities, Lena can identify stop--route--time groups for investigation, and Noah can examine recurring travel uncertainty. Filters, rankings, maps, and detail views let users find relevant results without manually downloading and joining the source files. The system complements the existing data providers rather than replacing their collection systems. Compact PostgreSQL summaries, S3-based detail, and durable loading make this combined analysis repeatable within the storage constraints.
 
 \section{Project Outcomes}
 Approved Gold audits cover 474,185,253 events across 381 service dates (25 November 2026) and 498,153,725 across 391 dates (5 December). The reconciled serving load published six summaries, including 17,174,568 persistence groups, and two versioned lookups (Chapter~\ref{chap:dw}). Chapter~\ref{chap:dv} documents the selective refresh and research findings.
 
-\section{Discussion of the Findings and Practical Value}
-Rain and snow showed higher upper-tail delays; frost showed lower historical delays, while temperature contrasts varied by elevation and concurrent weather. Some stop--line--time groups showed higher severe-week recurrence in adverse weather. The Luzern pilot adds evidence about arrival forecast reliability.
-
-The project's contribution combines reusable data infrastructure, multidimensional reliability analysis, and interactive decision support for planning, service reviews, and commuter travel planning (Section~\ref{sec:businessvalue}). Intervention effects and financial return require further operational and user evidence.
+\section{Answers to Business Questions}
+Section~\ref{sec:businessvalue} answers the business questions using the dashboard findings. The main conclusions are:
+\begin{itemize}[leftmargin=*]
+\item \textbf{Mobility planners: where and when to monitor.} Rain and snow showed higher upper-tail delays; cold conditions at elevations of at least 1,000~m also showed higher P90 delays, with the gap narrowing after excluding concurrent hazards. These conditions warrant closer monitoring. RQ4 identifies local time slots for review, such as Luzern weekdays at 05:00. The findings do not establish a network-wide time rule or the size of an operational buffer.
+\item \textbf{Transport operators: what to prioritise.} Baldegg, Kantonsschule merits investigation for high absolute adverse-weather delays. At Luzern, Kapuzinerweg, VBL 7, weekdays at 05:00, severe-week recurrence was 68\% in normal weather and 92\% in adverse weather. Stop severity and recurring line--time patterns provide concrete priorities for operational review, rather than proof that a particular intervention will work.
+\item \textbf{Commuters: which services and periods need extra caution.} At Zug, V-Zug, line 601, weekday 06:00 arrivals were severe in 4 of 7 valid adverse weeks versus 11 of 41 normal weeks. Together with the Kapuzinerweg example, this identifies specific stop--route--time patterns that may inform extra travel time or connection choices. Limited adverse-week coverage and historical aggregation prevent a guaranteed journey forecast.
+\end{itemize}
+The business value is turning separately published data into evidence that helps these users decide where and when to act. The shared dashboards support monitoring, service investigations, and travel planning; buffer sizes and intervention effects still require operational evaluation.
 
 \section{Limitations}\label{sec:analysis-limitations}
 \begin{itemize}[leftmargin=*]
